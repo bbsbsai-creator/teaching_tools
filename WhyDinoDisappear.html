@@ -7,7 +7,7 @@
     <!-- 引入 Google Fonts 圓潤易讀兒童字體 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -127,7 +127,29 @@
             transition: transform 0.3s ease;
         }
 
-        /* 第 1 頁：低頭吃樹葉 */
+        /* 封面與第 2 頁：開心原地跳躍打招呼 */
+        @keyframes happyBounce {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            25% { transform: translateY(-20px) scale(0.96, 1.05); }
+            50% { transform: translateY(0) scale(1.04, 0.95); }
+            75% { transform: translateY(-12px) scale(0.98, 1.02); }
+        }
+        .dino-bouncing .dino-anim-layer {
+            animation: happyBounce 0.75s ease-in-out;
+        }
+
+        /* 封面飄浮雲朵與蕨類微風 */
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(3deg); }
+        }
+        .fern-sway {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: gentleSway 3.5s infinite ease-in-out;
+        }
+
+        /* 故事第 1 頁：低頭吃樹葉 */
         .leafy-neck-group {
             transform-origin: 185px 155px;
             transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -166,7 +188,7 @@
             animation: treeRustle 0.3s ease-in-out 3;
         }
 
-        /* 第 2 頁：暴龍吼叫與雙主角開心跳躍 */
+        /* 故事第 2 頁：暴龍吼叫與雙主角驚訝跳躍 */
         @keyframes rexyRoarPose {
             0%, 100% { transform: rotate(0deg) scale(1); }
             20% { transform: rotate(-8deg) scale(1.06); }
@@ -185,17 +207,8 @@
             transform-origin: center;
             animation: roarRingExpand 0.85s ease-out forwards;
         }
-        @keyframes happyBounce {
-            0%, 100% { transform: translateY(0); }
-            25% { transform: translateY(-14px); }
-            50% { transform: translateY(0); }
-            75% { transform: translateY(-10px); }
-        }
-        .dino-bouncing .dino-anim-layer {
-            animation: happyBounce 0.75s ease-in-out;
-        }
 
-        /* 第 3 頁：隕石撞擊與畫面震動 */
+        /* 故事第 3 頁：隕石撞擊與畫面震動 */
         @keyframes screenShake {
             0%, 100% { transform: translate(0, 0) rotate(0deg); }
             10% { transform: translate(-12px, -9px) rotate(-1.4deg); }
@@ -254,7 +267,7 @@
             animation: shockwaveExpand 0.85s ease-out forwards;
         }
 
-        /* 第 4 頁：火山爆發與恐龍原地畏縮 */
+        /* 故事第 4 頁：火山爆發與落石、恐龍緊張躲避 */
         @keyframes lavaPlumeRise {
             0% { transform: translateY(0) scale(0.8); opacity: 0.95; }
             100% { transform: translateY(-85px) scale(1.4); opacity: 0; }
@@ -264,16 +277,25 @@
             transform-origin: bottom center;
             animation: lavaPlumeRise 0.95s ease-out forwards;
         }
+        @keyframes fallingRock {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(110px, 210px) rotate(220deg); opacity: 0; }
+        }
+        .rock-falling {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: fallingRock 0.9s ease-in forwards;
+        }
         @keyframes dinoRecoil {
             0%, 100% { transform: translateX(0) scaleY(1); }
-            30% { transform: translateX(16px) scaleY(0.92); }
-            70% { transform: translateX(14px) scaleY(0.94); }
+            30% { transform: translateX(18px) scaleY(0.9); }
+            70% { transform: translateX(14px) scaleY(0.93); }
         }
         .dino-recoiling .dino-anim-layer {
             animation: dinoRecoil 0.95s ease-in-out;
         }
 
-        /* 第 5 頁：火山灰與恐龍在原來位置發抖 */
+        /* 故事第 5 頁：火山灰與恐龍在原來位置發抖 */
         @keyframes ashFall {
             0% { transform: translateY(-20px) translateX(0px); opacity: 0; }
             20% { opacity: 0.85; }
@@ -303,7 +325,7 @@
             animation: breathPuff 1.1s infinite ease-out;
         }
 
-        /* 第 6 頁：枯萎植物與肚子咕嚕叫 */
+        /* 故事第 6 頁：枯萎植物與肚子咕嚕叫 */
         @keyframes hungrySigh {
             0%, 100% { transform: rotate(0deg) translateY(0); }
             25% { transform: rotate(-4deg) translateY(4px); }
@@ -314,7 +336,7 @@
             animation: hungrySigh 1.1s ease-in-out;
         }
 
-        /* 第 7 頁：地底化石初始隱藏，放大鏡照過後永久顯現 */
+        /* 故事第 7 頁：地底化石初始完全隱藏，放大鏡經過後才顯現 */
         .fossil-hidden {
             opacity: 0;
             transition: opacity 0.65s ease, filter 0.65s ease;
@@ -335,7 +357,7 @@
             animation: starTwinkle 1.1s infinite ease-in-out;
         }
 
-        /* 第 8 頁：暴龍逐步演變成小雞 */
+        /* 故事第 8 頁：暴龍逐步演變成小雞 */
         @keyframes chickJump {
             0%, 100% { transform: translateY(0) scale(1, 1); }
             30% { transform: translateY(-42px) scale(0.92, 1.1); }
@@ -381,11 +403,11 @@
                 </div>
             </div>
 
-            <!-- 頁碼指示圓點 (1 ~ 8) -->
-            <div class="flex items-center gap-2.5 sm:gap-3">
-                <div id="page-dots" class="flex items-center gap-1.5 sm:gap-2" role="tablist" aria-label="繪本頁碼"></div>
-                <span id="page-indicator" class="px-3 py-1 rounded-full bg-[#FF8A3D] text-white font-bold text-sm sm:text-base shadow-sm whitespace-nowrap">
-                    Page 1 / 8
+            <!-- 頁碼指示圓點 (Cover + Page 1 ~ 8，共 9 頁) -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <div id="page-dots" class="flex items-center gap-1.5" role="tablist" aria-label="繪本頁碼"></div>
+                <span id="page-indicator" class="px-3 py-1 rounded-full bg-[#FF8A3D] text-white font-bold text-xs sm:text-sm shadow-sm whitespace-nowrap">
+                    Cover (1 / 9)
                 </span>
             </div>
         </header>
@@ -396,32 +418,32 @@
             <div class="absolute top-3 left-3 z-20 pointer-events-none">
                 <div id="interaction-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-sm border-2 border-[#FFD166] shadow-md text-xs sm:text-sm font-bold text-[#5C4738]">
                     <span>👆</span>
-                    <span id="hint-text">點點看小綠長頸龍或小橘三角龍，看牠們吃樹葉！</span>
+                    <span id="hint-text">點一點封面上的小綠或小橘打招呼，或按「開始閱讀」！</span>
                 </div>
             </div>
 
-            <!-- 第 8 頁專屬：演化切換輔助按鈕 -->
+            <!-- 故事第 8 頁專屬：演化切換輔助按鈕 -->
             <button id="evolve-toggle-btn" onclick="triggerEvolution()" class="hidden absolute top-3 right-3 z-20 px-3.5 py-1.5 rounded-full bg-[#FFD166] hover:bg-[#FFC233] border-2 border-[#E09F3E] shadow-md text-xs sm:text-sm font-bold text-[#2D3142] flex items-center gap-1.5 transition-transform active:scale-95">
                 <span>✨</span>
                 <span id="evolve-btn-label">點我開始演化！</span>
             </button>
 
             <!-- 響應式 16:9 SVG 舞台容器 -->
-            <div id="svg-stage-wrapper" class="w-full aspect-[16/8.2] sm:aspect-[16/7.6] min-h-[240px] max-h-[420px]">
+            <div id="svg-stage-wrapper" class="w-full aspect-[16/8.2] sm:aspect-[16/7.6] min-h-[250px] max-h-[420px]">
                 <!-- 場景 SVG 由 renderPage() 動態生成 -->
             </div>
         </section>
 
         <!-- 下半部：英文故事文字區與大型觸控導航列 -->
         <footer class="p-4 sm:p-6 bg-white flex flex-col gap-4">
-            <!-- 英文句子展示卡片 -->
+            <!-- 英文句子展示卡片 (24px-28px 圓體大字體) -->
             <div id="sentence-card" class="sentence-box bg-[#FFFBF2] border-2 border-[#F5E1BD] rounded-2xl p-4 sm:p-5 text-center shadow-inner relative">
-                <p id="english-text" class="text-xl sm:text-3xl font-bold text-[#2D3142] tracking-wide leading-snug">
-                    Millions of years ago, friendly dinosaurs lived happily in warm green forests.
+                <p id="english-text" class="text-[24px] sm:text-[28px] font-bold text-[#2D3142] tracking-wide leading-snug">
+                    Why Did the Dinosaurs Disappear?
                 </p>
                 <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
                     <p id="chinese-hint" class="text-sm sm:text-base text-[#7F6E5D] font-medium">
-                        數百萬年前，友善的恐龍小綠（Leafy）和小橘（Trixie）快樂地生活在溫暖的綠色森林裡。
+                        《恐龍滅絕之謎》—— 跟隨小綠長頸龍（Leafy）與小橘三角龍（Trixie）一起探索遠古地球的秘密！
                     </p>
                     <button id="toggle-zh-btn" onclick="toggleChineseHint()" class="px-2.5 py-0.5 rounded-full bg-[#F3E5C8] hover:bg-[#E8D3AE] text-xs font-bold text-[#6E5A47] transition-colors">
                         隱藏中文
@@ -468,61 +490,76 @@
     <script>
         /**
          * ============================================================================
-         * 8 頁完整繪本故事資料
+         * 9 頁完整繪本資料 (Index 0: Cover 封面 + Index 1~8: 8 頁完整故事)
          * ============================================================================
          */
         const STORY_PAGES = [
             {
-                page: 1,
+                isCover: true,
+                label: "Cover (1 / 9)",
+                english: "Why Did the Dinosaurs Disappear?",
+                chinese: "《恐龍滅絕之謎》—— 跟隨小綠長頸龍（Leafy）與小橘三角龍（Trixie）一起探索遠古地球的秘密！",
+                hint: "點一點封面上的小綠或小橘打招呼，或按「開始閱讀 Start Reading」！"
+            },
+            {
+                storyPage: 1,
+                label: "Page 1 / 8 (2/9)",
                 english: "Millions of years ago, friendly dinosaurs lived happily in warm green forests.",
                 chinese: "數百萬年前，友善的恐龍小綠（Leafy）和小橘（Trixie）快樂地生活在溫暖的綠色森林裡。",
                 hint: "分別點點看小綠長頸龍或小橘三角龍，看牠們低頭吃樹葉與漿果！"
             },
             {
-                page: 2,
+                storyPage: 2,
+                label: "Page 2 / 8 (3/9)",
                 english: "Strong meat-eating dinosaurs like Tyrannosaurus Rex also roamed the ancient land.",
                 chinese: "強壯的肉食性恐龍，像是小紅暴龍（Rexy），也漫步在遠古的大地上。",
-                hint: "點一點山坡上的小紅暴龍，聽牠大聲吼叫！"
+                hint: "點一點山坡上的小紅暴龍，聽牠發出震撼吼叫聲！"
             },
             {
-                page: 3,
+                storyPage: 3,
+                label: "Page 3 / 8 (4/9)",
                 english: "One day, a giant burning meteor fell from space and hit the Earth!",
                 chinese: "有一天，一顆巨大的燃燒隕石從太空墜落，重重撞上了地球！",
                 hint: "點一點天空中的火焰隕石，看看會發生什麼事！"
             },
             {
-                page: 4,
+                storyPage: 4,
+                label: "Page 4 / 8 (5/9)",
                 english: "The huge crash triggered giant volcanoes that filled the sky with dark smoke.",
                 chinese: "巨大的撞擊引發了超級火山噴發，讓整片天空佈滿濃濃的黑煙。",
-                hint: "點一點噴發的火山，感受大地與火山的震撼！"
+                hint: "點一點遠方的噴發火山，感受火山噴發震動與落石！"
             },
             {
-                page: 5,
+                storyPage: 5,
+                label: "Page 5 / 8 (6/9)",
                 english: "Thick ash blocked the warm sun, and the dinosaurs shivered in the freezing cold.",
                 chinese: "厚厚的火山灰遮住了溫暖的太陽，恐龍們在冰冷的寒冬中冷得直發抖。",
-                hint: "分別點一點小綠或小橘，看牠們在原本的位置冷得發抖！"
+                hint: "分別點一點小綠或小橘，看牠們在原來的位置冷得發抖！"
             },
             {
-                page: 6,
+                storyPage: 6,
+                label: "Page 6 / 8 (7/9)",
                 english: "Without sunlight, green plants died, and big dinosaurs could not find enough food.",
                 chinese: "沒有了陽光，綠色植物紛紛枯萎，大型恐龍再也找不到足夠的食物了。",
-                hint: "點一點小綠或小橘，聽聽牠們肚子咕嚕叫的聲音！"
+                hint: "點一點小綠或小橘，聽聽牠們肚子咕嚕叫的飢餓聲音！"
             },
             {
-                page: 7,
+                storyPage: 7,
+                label: "Page 7 / 8 (8/9)",
                 english: "Over millions of years, their bones turned into fossils hidden deep underground.",
                 chinese: "經過數百萬年，牠們的骨頭變成了化石，深深地隱藏在地底下。",
-                hint: "拖曳或點擊放大鏡掃過地底泥土，把隱藏的恐龍化石照出來！"
+                hint: "拖曳或點擊放大鏡掃過地底岩層，把隱藏的恐龍骨頭照出來！"
             },
             {
-                page: 8,
+                storyPage: 8,
+                label: "Page 8 / 8 (9/9)",
                 english: "Some small feathered dinosaurs survived and slowly evolved into the birds we see today!",
                 chinese: "有些長著羽毛的小型恐龍存活了下來，慢慢演變成我們今天看到的鳥類！",
                 hint: "連續點擊中央的小紅暴龍，看看牠如何一步步演變成可愛的小雞！"
             }
         ];
 
-        let currentPage = 1;
+        let currentIndex = 0; // 0 = Cover 封面, 1~8 = 故事第 1~8 頁
         let rexEvolutionStep = 0; // 0: 暴龍, 1: 羽毛發光階段, 2: 小雞
         let isScanningFossil = false;
         let foundLeafyFossil = false;
@@ -759,12 +796,106 @@
 
         /**
          * ============================================================================
-         * 8 個完整獨立 SVG 場景生成函數
+         * 9 個完整獨立 SVG 場景生成函數 (Index 0: 封面頁, Index 1~8: 8 頁故事)
          * ============================================================================
          */
-        function buildSceneSVG(pageNum) {
-            // 第 1 頁：溫暖的史前綠色森林
-            if (pageNum === 1) {
+        function buildSceneSVG(index) {
+            // Index 0：互動繪本封面 (Cover)
+            if (index === 0) {
+                return `
+                <svg id="scene-cover" class="w-full h-full block" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <linearGradient id="coverSky" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#FF9F1C"/>
+                            <stop offset="48%" stop-color="#FFBF69"/>
+                            <stop offset="100%" stop-color="#FFF3B0"/>
+                        </linearGradient>
+                        <linearGradient id="coverGround" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#8AD867"/>
+                            <stop offset="100%" stop-color="#4F9D3A"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 史前溫暖晚霞天空 -->
+                    <rect width="800" height="380" fill="url(#coverSky)"/>
+                    <circle cx="400" cy="160" r="115" fill="#FFF8D6" opacity="0.55"/>
+                    <circle cx="400" cy="160" r="82" fill="#FFFFFF" opacity="0.72"/>
+
+                    <!-- 遠方史前火山與冒煙剪影 -->
+                    <g opacity="0.72">
+                        <polygon points="55,325 165,145 235,145 345,325" fill="#9C6644"/>
+                        <path d="M165,145 L235,145 L220,175 L200,158 L185,178 Z" fill="#FF7B00"/>
+                        <circle cx="195" cy="115" r="18" fill="#FFFFFF" opacity="0.65"/>
+                        <circle cx="215" cy="92" r="24" fill="#FFFFFF" opacity="0.55"/>
+                        <circle cx="242" cy="70" r="28" fill="#FFFFFF" opacity="0.4"/>
+                    </g>
+                    <polygon points="520,325 635,165 750,325" fill="#7F9172" opacity="0.65"/>
+
+                    <!-- 史前蕨類植物剪影與綠地 -->
+                    <ellipse cx="400" cy="348" rx="460" ry="85" fill="url(#coverGround)"/>
+                    <rect y="318" width="800" height="62" fill="#4F9D3A"/>
+
+                    <!-- 左側與右側搖曳蕨類葉片 -->
+                    <g class="fern-sway" fill="#2D6A4F">
+                        <path d="M35,335 Q25,265 65,220 Q45,275 52,335 Z"/>
+                        <path d="M52,335 Q70,275 110,250 Q78,295 66,335 Z"/>
+                        <path d="M22,335 Q5,295 25,260 Q28,300 38,335 Z"/>
+                    </g>
+                    <g class="fern-sway" fill="#2D6A4F" style="animation-delay: 0.8s;">
+                        <path d="M760,335 Q770,265 730,220 Q750,275 742,335 Z"/>
+                        <path d="M742,335 Q725,275 685,250 Q718,295 730,335 Z"/>
+                        <path d="M775,335 Q792,295 772,260 Q768,300 758,335 Z"/>
+                    </g>
+
+                    <!-- 中央童書雙語大標題看板 -->
+                    <g transform="translate(400, 78)" pointer-events="none">
+                        <rect x="-255" y="-44" width="510" height="96" rx="28" fill="#FFFDF7" stroke="#FF8A3D" stroke-width="5"/>
+                        <text x="0" y="-6" text-anchor="middle" font-size="29" font-weight="700" fill="#2D3142">
+                            Why Did the Dinosaurs Disappear?
+                        </text>
+                        <text x="0" y="30" text-anchor="middle" font-size="22" font-weight="900" fill="#E85D04">
+                            ✨ 恐龍滅絕之謎 ✨
+                        </text>
+                    </g>
+
+                    <!-- 左側主角一：小綠長頸龍 (Leafy) -->
+                    ${getLeafySVG({
+                        id: "leafy-cover",
+                        className: "interactive-target interactive-hint",
+                        transform: "translate(52, 114) scale(0.95)",
+                        onclick: "interactCoverDino('leafy')",
+                        showHandHint: true
+                    })}
+
+                    <!-- 右側主角二：小橘三角龍 (Trixie) 面向中央 -->
+                    ${getTrixieSVG({
+                        id: "trixie-cover",
+                        className: "interactive-target interactive-hint",
+                        transform: "translate(748, 152) scale(-0.98, 0.98)",
+                        onclick: "interactCoverDino('trixie')",
+                        showHandHint: true
+                    })}
+
+                    <!-- 迎賓愛心與音符特效 -->
+                    <g id="cover-greet-effects" opacity="0" style="transition: opacity 0.25s ease; pointer-events: none;">
+                        <text x="275" y="148" font-size="26">💚</text>
+                        <text x="505" y="165" font-size="26">🧡</text>
+                        <text x="400" y="165" text-anchor="middle" font-size="20" font-weight="bold" fill="#D9480F">Hello, Explorer! 👋</text>
+                    </g>
+
+                    <!-- 中央底部醒目「開始閱讀 Start Reading」大按鈕 -->
+                    <g id="start-reading-svg-btn" class="interactive-target" transform="translate(400, 315)" onclick="changePage(1)">
+                        <rect x="-155" y="-26" width="310" height="54" rx="27" fill="#D9480F" transform="translate(0, 5)"/>
+                        <rect x="-155" y="-26" width="310" height="54" rx="27" fill="#FF6B35" stroke="#FFF8D6" stroke-width="3.5"/>
+                        <text x="0" y="8" text-anchor="middle" font-size="22" font-weight="bold" fill="#FFFFFF">
+                            🚀 開始閱讀 Start Reading
+                        </text>
+                    </g>
+                </svg>`;
+            }
+
+            // Index 1（故事第 1 頁）：溫暖的史前綠色森林
+            if (index === 1) {
                 return `
                 <svg id="scene-1" class="w-full h-full block" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice">
                     <defs>
@@ -837,8 +968,8 @@
                 </svg>`;
             }
 
-            // 第 2 頁：強壯的小紅暴龍登場
-            if (pageNum === 2) {
+            // Index 2（故事第 2 頁）：強壯的小紅暴龍登場
+            if (index === 2) {
                 return `
                 <svg id="scene-2" class="w-full h-full block" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice">
                     <defs>
@@ -869,18 +1000,20 @@
 
                     ${getLeafySVG({
                         id: "leafy-p2",
-                        transform: "translate(345, 128) scale(0.85)"
+                        transform: "translate(345, 128) scale(0.85)",
+                        startled: true
                     })}
 
                     ${getTrixieSVG({
                         id: "trixie-p2",
-                        transform: "translate(595, 165) scale(0.9)"
+                        transform: "translate(595, 165) scale(0.9)",
+                        startled: true
                     })}
                 </svg>`;
             }
 
-            // 第 3 頁：天外飛來的燃燒隕石
-            if (pageNum === 3) {
+            // Index 3（故事第 3 頁）：天外飛來的燃燒隕石
+            if (index === 3) {
                 return `
                 <svg id="scene-3" class="w-full h-full block" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice">
                     <defs>
@@ -937,8 +1070,8 @@
                 </svg>`;
             }
 
-            // 第 4 頁：超級火山爆發與濃煙
-            if (pageNum === 4) {
+            // Index 4（故事第 4 頁）：超級火山爆發與濃煙、落石
+            if (index === 4) {
                 return `
                 <svg id="scene-4" class="w-full h-full block" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice">
                     <defs>
@@ -969,6 +1102,13 @@
                         </g>
                     </g>
 
+                    <!-- 噴發落石特效群組 -->
+                    <g id="volcano-rocks" opacity="0" pointer-events="none">
+                        <circle class="volcano-rock-item" cx="215" cy="115" r="10" fill="#3D2B1F" stroke="#FF6B35" stroke-width="2.5"/>
+                        <circle class="volcano-rock-item" cx="245" cy="95" r="8" fill="#4A3B32" stroke="#FFBA08" stroke-width="2"/>
+                        <circle class="volcano-rock-item" cx="185" cy="105" r="9" fill="#3D2B1F" stroke="#FF5400" stroke-width="2"/>
+                    </g>
+
                     <ellipse cx="400" cy="348" rx="460" ry="78" fill="#6C584C"/>
                     <rect y="318" width="800" height="62" fill="#58463B"/>
 
@@ -990,8 +1130,8 @@
                 </svg>`;
             }
 
-            // 第 5 頁：漫長的火山寒冬 (恐龍穩穩在原來的位置冷得發抖)
-            if (pageNum === 5) {
+            // Index 5（故事第 5 頁）：漫長的火山寒冬 (恐龍穩穩在原來的位置冷得發抖)
+            if (index === 5) {
                 return `
                 <svg id="scene-5" class="w-full h-full block" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice">
                     <defs>
@@ -1026,7 +1166,7 @@
                         id: "leafy-p5",
                         className: "interactive-target interactive-hint",
                         transform: "translate(155, 112)",
-                        onclick: "interactPage5Cold('leafy')",
+                        onclick: "interactPage5Cold()",
                         cold: true,
                         showHandHint: true
                     })}
@@ -1035,7 +1175,7 @@
                         id: "trixie-p5",
                         className: "interactive-target interactive-hint",
                         transform: "translate(445, 155)",
-                        onclick: "interactPage5Cold('trixie')",
+                        onclick: "interactPage5Cold()",
                         cold: true,
                         showHandHint: true
                     })}
@@ -1050,8 +1190,8 @@
                 </svg>`;
             }
 
-            // 第 6 頁：枯萎植物與飢餓
-            if (pageNum === 6) {
+            // Index 6（故事第 6 頁）：枯萎植物與飢餓
+            if (index === 6) {
                 return `
                 <svg id="scene-6" class="w-full h-full block" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice">
                     <defs>
@@ -1090,13 +1230,13 @@
 
                     <g id="hungry-bubble" opacity="0" style="transition: opacity 0.25s ease; pointer-events: none;">
                         <rect x="330" y="88" width="145" height="38" rx="19" fill="#FFF8E7" stroke="#DDA15E" stroke-width="2.5"/>
-                        <text x="402" y="113" text-anchor="middle" font-size="17" font-weight="bold" fill="#BC6C25">So hungry... 🍂</text>
+                        <text x="402" y="113" text-anchor="middle" font-size="17" font-weight="bold" fill="#BC6C25">Grumble... 🍂</text>
                     </g>
                 </svg>`;
             }
 
-            // 第 7 頁：地底化石初始完全隱藏，放大鏡拖曳或點擊掃過後才顯現
-            if (pageNum === 7) {
+            // Index 7（故事第 7 頁）：地底化石初始完全隱藏，放大鏡經過後才顯現
+            if (index === 7) {
                 const leafyClass = foundLeafyFossil ? "fossil-revealed" : "fossil-hidden";
                 const trixieClass = foundTrixieFossil ? "fossil-revealed" : "fossil-hidden";
 
@@ -1182,8 +1322,8 @@
                 </svg>`;
             }
 
-            // 第 8 頁：逐步演化成可愛小雞
-            if (pageNum === 8) {
+            // Index 8（故事第 8 頁）：逐步演化成可愛小雞
+            if (index === 8) {
                 const isChick = (rexEvolutionStep === 2);
                 const isFeathered = (rexEvolutionStep === 1);
 
@@ -1219,7 +1359,7 @@
 
                     <circle id="evo-burst-ring" cx="400" cy="230" r="95" fill="#FFD166" opacity="0" pointer-events="none"/>
 
-                    <!-- 中央角色 A：小紅暴龍 (可逐步長出羽毛再演化成小雞) -->
+                    <!-- 中央角色 A：小紅暴龍 (可逐步長出羽毛再演變成小雞) -->
                     <g id="trex-wrapper" style="opacity: ${trexOpacity}; pointer-events: ${trexPointer}; transition: opacity 0.55s ease;">
                         ${getRexySVG({
                             id: "trex-character",
@@ -1286,7 +1426,7 @@
         function readCurrentPageAloud() {
             const btn = document.getElementById('read-aloud-btn');
             const sentenceCard = document.getElementById('sentence-card');
-            const textToSpeak = STORY_PAGES[currentPage - 1].english;
+            const textToSpeak = STORY_PAGES[currentIndex].english;
 
             try {
                 if (!('speechSynthesis' in window)) return;
@@ -1337,6 +1477,27 @@
                 if (audioCtx && audioCtx.state === 'suspended') {
                     audioCtx.resume();
                 }
+            } catch (e) {}
+        }
+
+        function playWelcomeChime() {
+            try {
+                ensureAudioContext();
+                if (!audioCtx) return;
+                const notes = [523.25, 659.25, 783.99];
+                notes.forEach((freq, idx) => {
+                    const start = audioCtx.currentTime + idx * 0.08;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.16, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.3);
+                });
             } catch (e) {}
         }
 
@@ -1515,9 +1676,32 @@
 
         /**
          * ============================================================================
-         * 8 頁完整互動邏輯
+         * 9 頁完整互動邏輯 (封面 + 8 頁故事)
          * ============================================================================
          */
+        let coverTimer = null;
+        function interactCoverDino(who) {
+            const targetId = who === 'leafy' ? 'leafy-cover' : 'trixie-cover';
+            const dino = document.getElementById(targetId);
+            const hint = document.getElementById(`${targetId}-hand-hint`);
+            const effects = document.getElementById('cover-greet-effects');
+
+            if (hint) hint.style.display = 'none';
+            playWelcomeChime();
+
+            if (dino) {
+                dino.classList.remove('dino-bouncing');
+                void dino.offsetWidth;
+                dino.classList.add('dino-bouncing');
+            }
+            if (effects) effects.style.opacity = '1';
+
+            clearTimeout(coverTimer);
+            coverTimer = setTimeout(() => {
+                if (effects) effects.style.opacity = '0';
+            }, 1150);
+        }
+
         let leafyTimer = null;
         function interactLeafyPage1() {
             const leafy = document.getElementById('leafy-p1');
@@ -1582,6 +1766,7 @@
             const visuals = document.getElementById('roar-visuals');
             const ring = document.getElementById('roar-ring');
             const hint = document.getElementById('rexy-p2-hand-hint');
+            const startleMarks = document.querySelectorAll('#scene-2 .startle-mark');
 
             if (hint) hint.style.display = 'none';
             playDinoRoarSound();
@@ -1598,19 +1783,21 @@
                 ring.classList.add('roar-wave-active');
             }
             if (leafy) {
-                leafy.classList.remove('dino-bouncing');
+                leafy.classList.remove('dino-startled');
                 void leafy.offsetWidth;
-                leafy.classList.add('dino-bouncing');
+                leafy.classList.add('dino-startled');
             }
             if (trixie) {
-                trixie.classList.remove('dino-bouncing');
+                trixie.classList.remove('dino-startled');
                 void trixie.offsetWidth;
-                trixie.classList.add('dino-bouncing');
+                trixie.classList.add('dino-startled');
             }
+            startleMarks.forEach(m => m.style.opacity = '1');
 
             clearTimeout(page2Timer);
             page2Timer = setTimeout(() => {
                 if (visuals) visuals.style.opacity = '0';
+                startleMarks.forEach(m => m.style.opacity = '0');
             }, 1150);
         }
 
@@ -1625,7 +1812,7 @@
             const card = document.getElementById('storybook-card');
             const leafy = document.getElementById('leafy-p3');
             const trixie = document.getElementById('trixie-p3');
-            const startleMarks = document.querySelectorAll('.startle-mark');
+            const startleMarks = document.querySelectorAll('#scene-3 .startle-mark');
             const hint = document.getElementById('hand-hint-3');
 
             if (hint) hint.style.display = 'none';
@@ -1674,6 +1861,8 @@
         let page4Timer = null;
         function interactPage4Volcano() {
             const plume = document.getElementById('lava-plume');
+            const rocksGroup = document.getElementById('volcano-rocks');
+            const rockItems = document.querySelectorAll('.volcano-rock-item');
             const leafy = document.getElementById('leafy-p4');
             const trixie = document.getElementById('trixie-p4');
             const card = document.getElementById('storybook-card');
@@ -1688,6 +1877,13 @@
                 void plume.offsetWidth;
                 plume.classList.add('lava-erupting');
             }
+            if (rocksGroup) rocksGroup.style.opacity = '1';
+            rockItems.forEach((r, idx) => {
+                r.classList.remove('rock-falling');
+                void r.offsetWidth;
+                r.style.animationDelay = `${idx * 0.08}s`;
+                r.classList.add('rock-falling');
+            });
             if (card) {
                 card.classList.remove('shake-active');
                 void card.offsetWidth;
@@ -1710,11 +1906,12 @@
                     plume.classList.remove('lava-erupting');
                     plume.style.opacity = '0.45';
                 }
+                if (rocksGroup) rocksGroup.style.opacity = '0';
                 if (card) card.classList.remove('shake-active');
             }, 1050);
         }
 
-        // 第 5 頁：原地發抖 (雙層嵌套保證完全不跑位)
+        // 故事第 5 頁：原地發抖 (雙層嵌套保證完全不跑位)
         let page5Timer = null;
         function interactPage5Cold() {
             const leafy = document.getElementById('leafy-p5');
@@ -1779,12 +1976,12 @@
         }
 
         /**
-         * 第 7 頁：地底化石探照 (支援平板手指/滑鼠拖曳 + 點擊自動巡迴掃描)
+         * 故事第 7 頁：地底化石探照 (支援平板手指/滑鼠拖曳 + 點擊自動巡迴掃描)
          */
         let sweepAnimId = null;
         function checkFossilDiscovery(lensX, lensY) {
             const glow = document.getElementById('fossil-glow');
-            // 檢查左側長頸龍化石範圍 (約 x: 160~335, y: 155~305)
+            // 檢查左側長頸龍化石範圍
             if (!foundLeafyFossil && lensX >= 150 && lensX <= 345 && lensY >= 145 && lensY <= 315) {
                 foundLeafyFossil = true;
                 const fLeafy = document.getElementById('fossil-leafy');
@@ -1795,7 +1992,7 @@
                 if (glow) glow.style.opacity = '0.5';
                 playDiscoverySound();
             }
-            // 檢查右側三角龍化石範圍 (約 x: 420~590, y: 185~308)
+            // 檢查右側三角龍化石範圍
             if (!foundTrixieFossil && lensX >= 415 && lensX <= 600 && lensY >= 175 && lensY <= 315) {
                 foundTrixieFossil = true;
                 const fTrixie = document.getElementById('fossil-trixie');
@@ -1820,7 +2017,6 @@
             const hint = document.getElementById('hand-hint-7');
             if (hint) hint.style.display = 'none';
 
-            // 平滑路徑從右側滑過三角龍化石，再滑過左側長頸龍化石
             const waypoints = [
                 { x: 650, y: 145 },
                 { x: 515, y: 235 },
@@ -1831,7 +2027,7 @@
             let progress = 0;
 
             function animateSweep() {
-                if (currentPage !== 7 || !isScanningFossil) return;
+                if (currentIndex !== 7 || !isScanningFossil) return;
                 progress += 0.032;
                 if (progress >= 1) {
                     progress = 0;
@@ -1902,7 +2098,6 @@
             function onPointerUp() {
                 if (!isDragging) return;
                 isDragging = false;
-                // 若只是輕點一下放大鏡而非拖曳，則自動執行巡迴掃描
                 if (!dragMoved) {
                     runAutoFossilSweep();
                 }
@@ -1917,9 +2112,8 @@
             window.addEventListener('touchend', onPointerUp);
         }
 
-        // 第 8 頁：暴龍逐步長出羽毛、縮小並演变成小雞
+        // 故事第 8 頁：暴龍逐步長出羽毛、縮小並演變成小雞
         function triggerEvolution() {
-            const burst = document.getElementById('evo-burst-ring');
             const hintText = document.getElementById('hint-text');
             const btnLabel = document.getElementById('evolve-btn-label');
 
@@ -1927,7 +2121,6 @@
                 rexEvolutionStep++;
                 playDiscoverySound();
 
-                // 重新渲染第 8 頁顯示羽毛過渡或小雞狀態
                 const stageWrapper = document.getElementById('svg-stage-wrapper');
                 stageWrapper.innerHTML = buildSceneSVG(8);
 
@@ -1991,22 +2184,22 @@
 
         /**
          * ============================================================================
-         * 分頁切換與主渲染函數 (共 8 頁)
+         * 分頁切換與主渲染函數 (共 9 頁：Index 0 封面 + Index 1~8 故事)
          * ============================================================================
          */
-        function renderPage(pageNum) {
-            currentPage = pageNum;
+        function renderPage(index) {
+            currentIndex = index;
             isScanningFossil = false;
             isCrashing = false;
             if (sweepAnimId) cancelAnimationFrame(sweepAnimId);
 
-            // 進入第 7 頁時重置化石為隱藏狀態，保持每次探索的新鮮感
-            if (currentPage === 7) {
+            // 進入故事第 7 頁 (Index 7) 時重置化石為完全隱藏狀態
+            if (currentIndex === 7) {
                 foundLeafyFossil = false;
                 foundTrixieFossil = false;
             }
 
-            const data = STORY_PAGES[currentPage - 1];
+            const data = STORY_PAGES[currentIndex];
 
             try {
                 if ('speechSynthesis' in window) {
@@ -2019,10 +2212,10 @@
 
             // 注入當前頁面的完整 SVG 場景
             const stageWrapper = document.getElementById('svg-stage-wrapper');
-            stageWrapper.innerHTML = buildSceneSVG(currentPage);
+            stageWrapper.innerHTML = buildSceneSVG(currentIndex);
 
-            // 若為第 7 頁，綁定放大鏡拖曳與點擊探索事件
-            if (currentPage === 7) {
+            // 若為故事第 7 頁 (Index 7)，綁定放大鏡拖曳與點擊探索事件
+            if (currentIndex === 7) {
                 setupPage7MagnifierEvents();
             }
 
@@ -2030,11 +2223,11 @@
             document.getElementById('english-text').textContent = data.english;
             document.getElementById('chinese-hint').textContent = data.chinese;
             document.getElementById('hint-text').textContent = data.hint;
-            document.getElementById('page-indicator').textContent = `Page ${currentPage} / ${STORY_PAGES.length}`;
+            document.getElementById('page-indicator').textContent = data.label;
 
-            // 第 8 頁專屬演化按鈕
+            // 故事第 8 頁 (Index 8) 專屬演化按鈕
             const evoBtn = document.getElementById('evolve-toggle-btn');
-            if (currentPage === 8) {
+            if (currentIndex === 8) {
                 evoBtn.classList.remove('hidden');
                 if (rexEvolutionStep === 2) {
                     document.getElementById('hint-text').textContent = "點一點可愛的小雞，聽牠啾啾叫！";
@@ -2049,33 +2242,41 @@
                 evoBtn.classList.add('hidden');
             }
 
-            // 更新頁碼圓點指示器 (1 ~ 8)
+            // 更新頁碼圓點指示器 (0 ~ 8，共 9 個點)
             const dotsContainer = document.getElementById('page-dots');
             dotsContainer.innerHTML = '';
-            for (let i = 1; i <= STORY_PAGES.length; i++) {
+            for (let i = 0; i < STORY_PAGES.length; i++) {
                 const dot = document.createElement('button');
-                dot.setAttribute('aria-label', `前往第 ${i} 頁`);
+                dot.setAttribute('aria-label', i === 0 ? '前往封面' : `前往故事第 ${i} 頁`);
                 dot.onclick = () => renderPage(i);
-                dot.className = i === currentPage
+                dot.className = i === currentIndex
                     ? 'w-3.5 h-3.5 rounded-full bg-[#FF8A3D] scale-110 transition-all'
                     : 'w-2.5 h-2.5 rounded-full bg-[#E6C79C] hover:bg-[#D4A373] transition-all';
                 dotsContainer.appendChild(dot);
             }
 
-            // 更新上一頁與下一頁按鈕狀態
-            document.getElementById('prev-btn').disabled = (currentPage === 1);
-            document.getElementById('next-btn').disabled = (currentPage === STORY_PAGES.length);
+            // 更新上一頁與下一頁按鈕狀態與文字
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            prevBtn.disabled = (currentIndex === 0);
+            nextBtn.disabled = (currentIndex === STORY_PAGES.length - 1);
+
+            if (currentIndex === 0) {
+                nextBtn.innerHTML = `<span>開始閱讀</span><span class="text-xl sm:text-2xl">🚀</span>`;
+            } else {
+                nextBtn.innerHTML = `<span>下一頁</span><span class="text-xl sm:text-2xl">➡️</span>`;
+            }
         }
 
         function changePage(delta) {
-            const target = currentPage + delta;
-            if (target >= 1 && target <= STORY_PAGES.length) {
+            const target = currentIndex + delta;
+            if (target >= 0 && target < STORY_PAGES.length) {
                 renderPage(target);
             }
         }
 
-        // 初始化渲染第 1 頁
-        renderPage(1);
+        // 初始化渲染封面頁 (Index 0)
+        renderPage(0);
     </script>
 </body>
 </html>
