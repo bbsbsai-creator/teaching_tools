@@ -1,1334 +1,1036 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW" class="scroll-smooth">
+<html lang="zh-Hant-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="新埔國小教學工作坊｜智彬數位教學，提供國小教師專業素養導向課程資源庫與教案大綱預覽下載服務。">
-    <title>新埔國小教學工作坊 | 智彬數位教學</title>
-
-    <!-- Google Fonts: Noto Sans TC -->
+    <title>線上課程與數位學習</title>
+    <!-- 引入 Google Fonts: Inter 與 思源黑體 Noto Sans TC -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Font Awesome 6 圖示庫 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-
-    <!-- Tailwind CSS CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Tailwind 自訂柔和亮麗親和教育色系設定 -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+                        sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
                     },
                     colors: {
-                        ivory: {
-                            50: '#FFFDF9',
-                            100: '#FAF7F2',
-                            200: '#EAE4D7',
-                            300: '#DCD3C1',
+                        brand: {
+                            DEFAULT: '#0F4C81', // 經典深海藍
+                            hover: '#0A365C',
+                            light: '#F0F5FA',
+                            border: '#D6E2EE'
                         },
-                        skybrand: {
-                            50: '#F0F9FF',
-                            100: '#E0F2FE',
-                            200: '#BAE6FD',
-                            400: '#38BDF8',
-                            500: '#0EA5E9',
-                            600: '#0284C7',
-                            700: '#0369A1',
-                        },
-                        peach: {
-                            50: '#FFF7ED',
-                            100: '#FFEDD5',
-                            200: '#FED7AA',
-                            500: '#F97316',
-                            600: '#EA580C',
-                            700: '#C2410C',
-                        },
-                        mint: {
-                            50: '#ECFDF5',
-                            100: '#D1FAE5',
-                            500: '#10B981',
-                            600: '#059669',
-                            700: '#047857',
+                        ink: {
+                            primary: '#1E293B',   // 深炭灰主文字
+                            secondary: '#475569', // 次要內文灰
+                            muted: '#64748B'      // 輔助說明灰
                         }
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(71, 85, 105, 0.08)',
-                        'soft-hover': '0 10px 25px -4px rgba(2, 132, 199, 0.14)',
                     }
                 }
             }
         }
     </script>
-
     <style>
-        :root {
-            --bg-page: #FFFDF9;
-            --bg-surface: #FFFFFF;
-            --border-warm: #EAE4D7;
-            --color-primary: #0284C7;
-            --color-primary-hover: #0369A1;
-            --color-accent-peach: #C2410C;
-            --color-accent-mint: #059669;
-            --color-text-primary: #1E293B;
-            --color-text-secondary: #475569;
-        }
-
+        /* 確保極簡純白高對比與清晰排版體驗 */
         body {
-            background-color: var(--bg-page);
-            color: var(--color-text-primary);
-            font-feature-settings: "palt";
+            background-color: #FFFFFF;
+            color: #1E293B;
+            font-feature-settings: "kern" 1;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
-
-        /* 無障礙鍵盤焦點指示器 (WCAG 2.1 AA) */
-        *:focus-visible {
-            outline: 3px solid var(--color-primary);
-            outline-offset: 2px;
+        /* 隱藏水平捲軸但保留分類列橫向滑動能力 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-
-        /* 卡片平滑進場微動畫 */
-        .curriculum-card {
-            box-shadow: 0 4px 20px -2px rgba(71, 85, 105, 0.08);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .curriculum-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px -4px rgba(2, 132, 199, 0.14);
-        }
-
-        /* 自訂細緻捲軸（適用於教案預覽視窗） */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #FAF7F2;
-            border-radius: 9999px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #DCD3C1;
-            border-radius: 9999px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #BAE6FD;
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
-<body class="antialiased selection:bg-skybrand-100 selection:text-skybrand-700 flex flex-col min-h-screen">
+<body class="min-h-screen flex flex-col selection:bg-brand-light selection:text-brand">
 
-    <!-- 無障礙跳至主內容捷徑 -->
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-skybrand-600 focus:text-white focus:rounded-lg focus:shadow-lg">
-        跳至主要內容區
-    </a>
+    <!-- 頂部極簡導覽列 -->
+    <header class="border-b border-slate-200 bg-white/95 backdrop-blur-sm sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-2.5 h-6 bg-brand rounded-xs"></div>
+                <span id="site-brand-name" class="font-bold text-lg sm:text-xl tracking-tight text-ink-primary">
+                    黃老師學習教室 <span class="font-normal text-slate-400 mx-1">|</span> <span class="text-brand font-semibold text-base sm:text-lg">線上課程總覽</span>
+                </span>
+            </div>
 
-    <!-- ==================== 1. 頂部導覽列 (Sticky Header) ==================== -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-ivory-200 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 sm:h-20">
-                <!-- 品牌識別區 -->
-                <a href="#main-content" class="flex items-center gap-3 group rounded-xl p-1">
-                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-skybrand-500 to-skybrand-600 flex items-center justify-center text-white shadow-sm group-hover:from-skybrand-600 group-hover:to-skybrand-700 transition-all">
-                        <i class="fa-solid fa-book-bookmark text-lg sm:text-xl" aria-hidden="true"></i>
-                    </div>
-                    <div>
-                        <span class="block text-base sm:text-lg font-bold tracking-tight text-slate-800 leading-tight">
-                            新埔國小教學工作坊
-                        </span>
-                        <span class="block text-xs font-semibold text-skybrand-700 tracking-wide">
-                            智彬數位教學・國小數位教學平台
-                        </span>
-                    </div>
-                </a>
+            <div class="flex items-center gap-2">
+                <!-- 管理模式切換按鈕 -->
+                <button id="toggle-manage-btn" type="button" onclick="toggleManageMode()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md border border-slate-300 text-ink-secondary hover:text-brand hover:border-brand hover:bg-brand-light/50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    <span id="manage-btn-text">管理課程</span>
+                </button>
 
-                <!-- 桌面版導覽連結 -->
-                <nav class="hidden md:flex items-center gap-3" aria-label="主導覽列">
-                    <a href="#curriculum" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-skybrand-700 hover:bg-skybrand-50 transition-colors inline-flex items-center gap-2">
-                        <i class="fa-solid fa-layer-group text-skybrand-600" aria-hidden="true"></i>
-                        領域課程資源庫
-                    </a>
-                    <button type="button" id="header-import-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-mint-600 hover:bg-mint-700 text-white shadow-xs transition-colors inline-flex items-center gap-2">
-                        <i class="fa-solid fa-link" aria-hidden="true"></i>
-                        匯入網頁連結
-                    </button>
-                </nav>
-
-                <!-- 手機版漢堡選單按鈕 -->
-                <button id="mobile-menu-btn" type="button" class="md:hidden p-2.5 rounded-xl text-slate-700 hover:bg-skybrand-50 hover:text-skybrand-700 transition-colors" aria-controls="mobile-menu" aria-expanded="false" aria-label="開啟主選單">
-                    <i class="fa-solid fa-bars text-xl" id="mobile-menu-icon" aria-hidden="true"></i>
+                <!-- 匯出 HTML 按鈕 (預設隱藏，進入管理模式後顯示，或隨時可按) -->
+                <button id="export-html-btn" type="button" onclick="exportStandaloneHTML()"
+                    class="hidden items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md bg-brand text-white hover:bg-brand-hover shadow-xs transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>匯出完整 HTML</span>
                 </button>
             </div>
         </div>
-
-        <!-- 手機版展開選單 -->
-        <nav id="mobile-menu" class="hidden md:hidden bg-white border-t border-ivory-200 px-4 py-3 shadow-lg space-y-1.5" aria-label="行動版導覽列">
-            <a href="#curriculum" class="mobile-nav-link flex items-center gap-2.5 px-4 py-3 rounded-xl text-base font-semibold text-slate-700 hover:bg-skybrand-50 hover:text-skybrand-700 transition-colors">
-                <i class="fa-solid fa-layer-group text-skybrand-600" aria-hidden="true"></i>
-                領域課程資源庫
-            </a>
-            <button type="button" id="mobile-import-btn" class="mobile-nav-link w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-base font-semibold text-mint-700 bg-mint-50 hover:bg-mint-100 transition-colors">
-                <i class="fa-solid fa-link text-mint-600" aria-hidden="true"></i>
-                匯入網頁連結
-            </button>
-        </nav>
     </header>
 
-    <!-- ==================== 主要內容區 ==================== -->
-    <main id="main-content" class="flex-grow">
-
-        <!-- ==================== 2. 柔和亮麗主視覺標題區塊 (Hero Section) ==================== -->
-        <section class="relative overflow-hidden bg-gradient-to-br from-sky-100 via-amber-50 to-emerald-50 py-14 sm:py-20 border-b border-ivory-200">
-            <!-- 柔和粉彩光暈裝飾 -->
-            <div class="absolute -top-28 -right-28 w-96 h-96 rounded-full bg-amber-200/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
-            <div class="absolute -bottom-28 -left-28 w-96 h-96 rounded-full bg-sky-200/45 blur-3xl pointer-events-none" aria-hidden="true"></div>
-
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 text-skybrand-700 text-xs sm:text-sm font-semibold mb-6 border border-skybrand-200 shadow-xs backdrop-blur-xs">
-                    <span class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span>
-                    115 學年度・素養導向數位教學共備平台
-                </div>
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-800 leading-tight tracking-tight mb-5">
-                    新埔國小教學工作坊<br class="sm:hidden">
-                    <span class="text-skybrand-700">精選課程資源庫</span>
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 pt-10 pb-20">
+        
+        <!-- 頁面主標題與副標語 (呼應 innovarad.tw 乾淨純白直覺排版) -->
+        <section class="mb-8 sm:mb-10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-3">
+                <h1 id="hero-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-ink-primary leading-snug">
+                    線上課程與數位學習資源目錄
                 </h1>
-                <p class="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-2xl mx-auto">
-                    專為國小教育現場量身規劃，彙整十二年國教核心素養教案、完整教學流程大綱與學習評量重點，支援一鍵線上預覽與純文字教案下載。
-                </p>
-                <div class="flex justify-center">
-                    <a href="#curriculum" class="px-7 py-3.5 rounded-xl bg-skybrand-600 hover:bg-skybrand-700 text-white font-semibold text-base shadow-md hover:shadow-lg transition-all inline-flex items-center justify-center gap-2.5">
-                        <i class="fa-solid fa-compass" aria-hidden="true"></i>
-                        瀏覽領域課程資源
-                    </a>
-                </div>
+                <span id="course-counter" class="text-xs sm:text-sm font-medium text-ink-muted bg-slate-100 px-2.5 py-1 rounded-md self-start sm:self-auto">
+                    共 8 門精選課程
+                </span>
             </div>
-                <!-- 領域篩選標籤與匯入網頁連結按鈕群組 -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="flex flex-wrap gap-2" role="group" aria-label="課程領域篩選">
-                        <button type="button" data-filter="all" aria-pressed="true" class="filter-btn active px-4 py-2.5 rounded-xl text-sm font-semibold bg-skybrand-600 text-white shadow-xs transition-all">
-                            全部領域
-                        </button>
-                        <button type="button" data-filter="chinese" aria-pressed="false" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-ivory-200 hover:bg-peach-50 hover:text-peach-700 transition-all">
-                            國語文
-                        </button>
-                        <button type="button" data-filter="math" aria-pressed="false" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-ivory-200 hover:bg-skybrand-50 hover:text-skybrand-700 transition-all">
-                            數學
-                        </button>
-                    </div>
+            <p id="hero-subtitle" class="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-3xl">
+                彙整線上課程與影音。點擊任一課程名稱即可檢視課程大綱摘要或直接前往學習內容，隨時隨地精進專業技能。
+            </p>
+        </section>
 
-                    <button type="button" id="open-import-modal-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-mint-600 hover:bg-mint-700 text-white shadow-xs hover:shadow-sm transition-all inline-flex items-center gap-2">
-                        <i class="fa-solid fa-plus-circle" aria-hidden="true"></i>
-                        匯入網頁連結
+        <!-- 管理工具列 (僅在開啟「管理課程」模式時顯示) -->
+        <section id="manage-toolbar" class="hidden mb-8 p-4 sm:p-5 rounded-lg bg-brand-light border border-brand-border">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-sm font-bold text-brand flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-brand"></span>
+                        目錄編輯模式已啟用
+                    </h2>
+                    <p class="text-xs sm:text-sm text-ink-secondary mt-1">
+                        您可直接新增、修改或刪除下方課程。完成後點擊右上角「匯出完整 HTML」，即可下載包含最新課程資料的獨立網頁檔案。
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" onclick="openCourseFormModal()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-md bg-brand text-white hover:bg-brand-hover transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span>新增課程</span>
+                    </button>
+                    <button type="button" onclick="resetDefaultCourses()"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-md bg-white border border-slate-300 text-ink-secondary hover:text-red-600 hover:border-red-300 transition-colors cursor-pointer">
+                        <span>重設範例</span>
                     </button>
                 </div>
-            </div>
-
-            <!-- 操作狀態提示橫幅（新增 / 刪除 / 匯入成功通知） -->
-            <div id="global-toast" class="hidden mb-6 p-4 rounded-xl bg-mint-50 border border-mint-200 text-mint-800 text-sm font-semibold flex items-center justify-between gap-3 shadow-xs" role="status" aria-live="polite">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-circle-check text-mint-600 text-base" aria-hidden="true"></i>
-                    <span id="global-toast-text">操作已完成</span>
-                </div>
-                <button type="button" id="close-toast-btn" class="text-mint-700 hover:text-mint-900 p-1 rounded-lg" aria-label="關閉提示">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
-
-            <!-- 課程卡片網格（雙欄明亮親和排版） -->
-            <div id="curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-
-                <!-- 卡片 1：國語文（五年級） -->
-                <article class="curriculum-card bg-white rounded-2xl border border-ivory-200 hover:border-peach-200 flex flex-col justify-between overflow-hidden group" data-category="chinese">
-                    <div>
-                        <div class="h-1.5 bg-gradient-to-r from-orange-400 to-amber-400"></div>
-                        <div class="p-6 sm:p-7">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                <span class="px-3 py-1 rounded-lg text-xs font-bold bg-peach-100 text-peach-700 border border-peach-200 inline-flex items-center gap-1.5">
-                                    <i class="fa-solid fa-pen-nib text-peach-600" aria-hidden="true"></i>
-                                    國語文領域
-                                </span>
-                                <span class="px-3 py-1 rounded-lg text-xs font-medium bg-ivory-100 text-slate-600 border border-ivory-200">
-                                    五年級上學期・4 節課
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-3 group-hover:text-peach-700 transition-colors leading-snug">
-                                閱讀理解策略：心智圖與關鍵句萃取
-                            </h3>
-                            <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
-                                透過數位心智圖工具拆解記敘文與說明文段落結構，引導學生精準抓取主旨與關鍵訊息，建立高層次摘要能力。
-                            </p>
-                        </div>
-                    </div>
-                    <div class="px-6 sm:px-7 pb-6 pt-4 border-t border-ivory-200 bg-ivory-50">
-                        <button type="button" data-lesson-id="chinese-1" class="open-lesson-btn w-full py-3 px-4 rounded-xl bg-skybrand-600 hover:bg-skybrand-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs">
-                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                            教案預覽與下載
-                        </button>
-                    </div>
-                </article>
-
-                <!-- 卡片 2：數學（四年級） -->
-                <article class="curriculum-card bg-white rounded-2xl border border-ivory-200 hover:border-skybrand-200 flex flex-col justify-between overflow-hidden group" data-category="math">
-                    <div>
-                        <div class="h-1.5 bg-gradient-to-r from-skybrand-400 to-teal-400"></div>
-                        <div class="p-6 sm:p-7">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                <span class="px-3 py-1 rounded-lg text-xs font-bold bg-skybrand-100 text-skybrand-700 border border-skybrand-200 inline-flex items-center gap-1.5">
-                                    <i class="fa-solid fa-shapes text-skybrand-600" aria-hidden="true"></i>
-                                    數學領域
-                                </span>
-                                <span class="px-3 py-1 rounded-lg text-xs font-medium bg-ivory-100 text-slate-600 border border-ivory-200">
-                                    四年級上學期・4 節課
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-3 group-hover:text-skybrand-700 transition-colors leading-snug">
-                                分數派對大作戰：等值分數與生活應用
-                            </h3>
-                            <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
-                                結合披薩平分與摺紙操作活動，讓學生具體理解等值分數概念，克服抽象計算迷思並能解決生活情境問題。
-                            </p>
-                        </div>
-                    </div>
-                    <div class="px-6 sm:px-7 pb-6 pt-4 border-t border-ivory-200 bg-ivory-50">
-                        <button type="button" data-lesson-id="math-1" class="open-lesson-btn w-full py-3 px-4 rounded-xl bg-skybrand-600 hover:bg-skybrand-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs">
-                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                            教案預覽與下載
-                        </button>
-                    </div>
-                </article>
-
-                <!-- 卡片 3：國語文（六年級） -->
-                <article class="curriculum-card bg-white rounded-2xl border border-ivory-200 hover:border-peach-200 flex flex-col justify-between overflow-hidden group" data-category="chinese">
-                    <div>
-                        <div class="h-1.5 bg-gradient-to-r from-orange-400 to-amber-400"></div>
-                        <div class="p-6 sm:p-7">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                <span class="px-3 py-1 rounded-lg text-xs font-bold bg-peach-100 text-peach-700 border border-peach-200 inline-flex items-center gap-1.5">
-                                    <i class="fa-solid fa-pen-nib text-peach-600" aria-hidden="true"></i>
-                                    國語文領域
-                                </span>
-                                <span class="px-3 py-1 rounded-lg text-xs font-medium bg-ivory-100 text-slate-600 border border-ivory-200">
-                                    六年級上學期・5 節課
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-3 group-hover:text-peach-700 transition-colors leading-snug">
-                                思辨寫作工坊：議論文立場與論據建構
-                            </h3>
-                            <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
-                                運用 ORID 焦點討論法與小組辯論支架，引導高年級學生針對校園生活議題提出明確論點、舉例佐證並完成結構化短文。
-                            </p>
-                        </div>
-                    </div>
-                    <div class="px-6 sm:px-7 pb-6 pt-4 border-t border-ivory-200 bg-ivory-50">
-                        <button type="button" data-lesson-id="chinese-2" class="open-lesson-btn w-full py-3 px-4 rounded-xl bg-skybrand-600 hover:bg-skybrand-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs">
-                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                            教案預覽與下載
-                        </button>
-                    </div>
-                </article>
-
-                <!-- 卡片 4：數學（六年級） -->
-                <article class="curriculum-card bg-white rounded-2xl border border-ivory-200 hover:border-skybrand-200 flex flex-col justify-between overflow-hidden group" data-category="math">
-                    <div>
-                        <div class="h-1.5 bg-gradient-to-r from-skybrand-400 to-teal-400"></div>
-                        <div class="p-6 sm:p-7">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                <span class="px-3 py-1 rounded-lg text-xs font-bold bg-skybrand-100 text-skybrand-700 border border-skybrand-200 inline-flex items-center gap-1.5">
-                                    <i class="fa-solid fa-shapes text-skybrand-600" aria-hidden="true"></i>
-                                    數學領域
-                                </span>
-                                <span class="px-3 py-1 rounded-lg text-xs font-medium bg-ivory-100 text-slate-600 border border-ivory-200">
-                                    六年級上學期・4 節課
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-3 group-hover:text-skybrand-700 transition-colors leading-snug">
-                                圓周率與圓面積探索：幾何切割與推導
-                            </h3>
-                            <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
-                                透過實測圓形物品周長與直徑比值發現圓周率，並以扇形等分拼接為近似長方形的動態演示，直觀推導圓面積公式。
-                            </p>
-                        </div>
-                    </div>
-                    <div class="px-6 sm:px-7 pb-6 pt-4 border-t border-ivory-200 bg-ivory-50">
-                        <button type="button" data-lesson-id="math-2" class="open-lesson-btn w-full py-3 px-4 rounded-xl bg-skybrand-600 hover:bg-skybrand-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs">
-                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                            教案預覽與下載
-                        </button>
-                    </div>
-                </article>
-
-                <!-- 使用者匯入的數位網頁連結卡片將由 JavaScript 動態插入此處 -->
-
             </div>
         </section>
 
+        <!-- 搜尋與主題分類篩選區 -->
+        <section class="mb-8 space-y-4">
+            <!-- 關鍵字即時搜尋框 -->
+            <div class="relative">
+                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <input id="search-input" type="text" placeholder="搜尋課程名稱、關鍵字或主題摘要..."
+                    oninput="handleSearch(this.value)"
+                    class="block w-full rounded-lg border border-slate-300 bg-white py-2.5 sm:py-3 pl-10 pr-10 text-sm sm:text-base text-ink-primary placeholder-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all">
+                <button id="clear-search-btn" type="button" onclick="clearSearch()" aria-label="清除搜尋"
+                    class="hidden absolute inset-y-0 right-0 items-center pr-3.5 text-slate-400 hover:text-ink-primary cursor-pointer">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 分類篩選標籤列與檢視模式切換 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                    <!-- 由 JavaScript 動態渲染分類按鈕 -->
+                </div>
+
+                <!-- 顯示方式：依主題分組 / 全部連續條列 -->
+                <div class="flex items-center gap-1.5 self-start sm:self-auto shrink-0 text-xs text-ink-muted">
+                    <span>排列：</span>
+                    <button id="view-grouped-btn" type="button" onclick="setViewMode('grouped')"
+                        class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer bg-slate-100 text-ink-primary">
+                        依主題分類
+                    </button>
+                    <button id="view-flat-btn" type="button" onclick="setViewMode('flat')"
+                        class="px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-ink-muted hover:text-ink-primary">
+                        完整清冊
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 核心區塊：課程目錄清單 -->
+        <section id="course-list-container" aria-label="線上課程清單">
+            <!-- 由 JavaScript 動態產生乾淨高可讀性的條列清單 -->
+        </section>
+
+        <!-- 無搜尋結果提示 -->
+        <div id="empty-state" class="hidden py-16 text-center border border-dashed border-slate-200 rounded-lg">
+            <p class="text-base font-medium text-ink-primary mb-1">找不到符合條件的課程</p>
+            <p class="text-sm text-ink-muted mb-4">請嘗試更換搜尋關鍵字，或切換回「全部課程」瀏覽。</p>
+            <button type="button" onclick="resetFilters()"
+                class="px-4 py-2 text-sm font-medium rounded-md border border-slate-300 text-ink-primary hover:border-brand hover:text-brand transition-colors cursor-pointer">
+                顯示全部課程
+            </button>
+        </div>
+
     </main>
 
-    <!-- ==================== 4. 柔和明亮頁尾 (Footer) ==================== -->
-    <footer class="bg-ivory-100 text-slate-600 border-t border-ivory-200 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
-            <div class="flex items-center gap-2.5 text-slate-700 font-semibold">
-                <i class="fa-solid fa-book-bookmark text-skybrand-600" aria-hidden="true"></i>
-                <span>&copy; 2026 新埔國小教學工作坊 · 智彬數位教學 | 108 課綱數位教學資源庫</span>
+    <!-- 頁尾：簡潔版權與聯絡資訊 -->
+    <footer class="border-t border-slate-200 bg-slate-50/70">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-ink-muted">
+            <div class="space-y-1">
+                <p class="font-semibold text-ink-primary">黃老師學習教室 · 線上數位學習中心</p>
+                <p>專注於實務知識萃取、觀念視覺化與 AI 世代專業生產力。</p>
             </div>
-            <a href="#main-content" class="text-skybrand-700 hover:text-skybrand-600 transition-colors inline-flex items-center gap-1.5 font-semibold">
-                <i class="fa-solid fa-arrow-up text-skybrand-600" aria-hidden="true"></i>
-                回到頁面頂部
-            </a>
+            <div class="space-y-1 sm:text-right">
+                
+				<!-- <p>課程諮詢與企業內訓：<a href="mailto:courses@example.org" class="text-brand hover:underline font-medium">courses@example.org</a></p> -->
+                <p>&copy; <span id="current-year">2026</span> All Rights Reserved.</p>
+            </div>
         </div>
     </footer>
 
-    <!-- ==================== 教案預覽與下載互動 Modal 視窗 ==================== -->
-    <div id="lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-ivory-200 overflow-hidden flex flex-col max-h-[90vh]">
-            <!-- Modal 頂部標題列 -->
-            <div class="px-6 py-4 bg-gradient-to-r from-skybrand-600 to-skybrand-500 text-white flex items-center justify-between gap-4">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span id="modal-badge" class="shrink-0 px-2.5 py-0.5 rounded-md text-xs font-bold bg-white text-skybrand-700 shadow-2xs">領域標籤</span>
-                    <h3 id="modal-title" class="text-base sm:text-lg font-bold truncate">教案標題</h3>
+    <!-- 課程詳情預覽視窗 (Modal) -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[1px]" onclick="closePreviewModalOnBackdrop(event)">
+        <div class="bg-white rounded-xl max-w-xl w-full border border-slate-200 shadow-xl overflow-hidden animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modal-course-title">
+            <div class="px-6 py-5 border-b border-slate-100 flex items-start justify-between gap-4">
+                <div>
+                    <span id="modal-course-category" class="inline-block text-xs font-semibold tracking-wide text-brand bg-brand-light px-2.5 py-0.5 rounded-md mb-2">
+                        分類標籤
+                    </span>
+                    <h3 id="modal-course-title" class="text-xl font-bold text-ink-primary leading-snug">
+                        課程標題
+                    </h3>
                 </div>
-                <button type="button" id="close-modal-btn" class="shrink-0 w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors" aria-label="關閉教案預覽視窗">
-                    <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+                <button type="button" onclick="closePreviewModal()" aria-label="關閉視窗"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-ink-primary hover:bg-slate-100 transition-colors cursor-pointer shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
                 </button>
             </div>
 
-            <!-- Modal 內容滾動區 -->
-            <div class="p-6 overflow-y-auto custom-scrollbar space-y-5 text-slate-700">
-                <!-- 若有綁定外部教學網頁連結，顯示醒目傳送門 -->
-                <div id="modal-external-link-box" class="hidden p-4 rounded-xl bg-skybrand-50 border border-skybrand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <span class="block text-xs font-bold text-skybrand-700 uppercase tracking-wider mb-0.5">
-                            <i class="fa-solid fa-globe mr-1" aria-hidden="true"></i>
-                            數位教學網頁連結
-                        </span>
-                        <p id="modal-url-text" class="text-xs sm:text-sm text-slate-600 truncate font-mono"></p>
-                    </div>
-                    <a id="modal-external-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 px-4 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-semibold text-sm shadow-xs transition-colors inline-flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                        前往教學網頁
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-ivory-100 p-4 rounded-xl border border-ivory-200 text-sm">
-                    <div>
-                        <span class="text-slate-500 font-medium">適用年段：</span>
-                        <span id="modal-grade" class="font-bold text-slate-800"></span>
-                    </div>
-                    <div>
-                        <span class="text-slate-500 font-medium">建議節數：</span>
-                        <span id="modal-duration" class="font-bold text-slate-800"></span>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <span class="text-slate-500 font-medium">核心素養指標：</span>
-                        <span id="modal-competency" class="font-semibold text-skybrand-700"></span>
-                    </div>
-                </div>
-
+            <div class="px-6 py-5 space-y-4">
                 <div>
-                    <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2.5 flex items-center gap-2">
-                        <i class="fa-solid fa-list-check text-skybrand-600" aria-hidden="true"></i>
-                        教學活動流程大綱
-                    </h4>
-                    <ul id="modal-steps" class="space-y-2.5 text-sm leading-relaxed text-slate-700 bg-white border border-ivory-200 rounded-xl p-4">
-                        <!-- 由 JavaScript 動態填入 -->
-                    </ul>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">課程核心重點</h4>
+                    <p id="modal-course-summary" class="text-base text-ink-primary leading-relaxed font-medium">
+                        一句話課程核心重點摘要
+                    </p>
                 </div>
 
-                <div>
-                    <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-clipboard-check text-mint-600" aria-hidden="true"></i>
-                        學習單與評量重點
-                    </h4>
-                    <p id="modal-assessment" class="text-sm leading-relaxed text-slate-700 bg-mint-50 border border-mint-100 rounded-xl p-4"></p>
+                <div id="modal-course-details-wrapper" class="pt-2 border-t border-slate-100">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">內容簡介與適合對象</h4>
+                    <p id="modal-course-details" class="text-sm text-ink-secondary leading-relaxed whitespace-pre-line">
+                        詳細介紹文字
+                    </p>
                 </div>
 
-                <!-- 匯出成功提示訊息 -->
-                <div id="download-feedback" class="hidden p-3.5 rounded-xl bg-mint-50 text-mint-700 text-sm font-semibold border border-mint-100 flex items-center gap-2" role="status" aria-live="polite">
-                    <i class="fa-solid fa-circle-check text-mint-600" aria-hidden="true"></i>
-                    <span>教案大綱純文字檔（UTF-8）已成功匯出至您的下載資料夾！</span>
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                    <span id="modal-course-meta">格式：線上隨選影音 · 永久觀看</span>
+                    <span id="modal-course-url-display" class="font-mono text-slate-400 truncate max-w-[240px]">https://...</span>
                 </div>
             </div>
 
-            <!-- Modal 底部按鈕列 -->
-            <div class="px-6 py-4 bg-ivory-50 border-t border-ivory-200 flex flex-col sm:flex-row justify-end gap-3">
-                <button type="button" id="close-modal-footer-btn" class="px-5 py-2.5 rounded-xl border border-ivory-300 bg-white hover:bg-ivory-100 text-slate-700 font-semibold text-sm transition-colors">
-                    關閉視窗
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5">
+                <button type="button" onclick="closePreviewModal()"
+                    class="w-full sm:w-auto px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-300 bg-white text-ink-secondary hover:text-ink-primary hover:bg-slate-50 transition-colors cursor-pointer">
+                    返回目錄
                 </button>
-                <button type="button" id="download-lesson-btn" class="px-5 py-2.5 rounded-xl bg-skybrand-600 hover:bg-skybrand-700 text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
-                    下載教案大綱 (.txt)
-                </button>
+                <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-brand text-white hover:bg-brand-hover transition-colors">
+                    <span>前往課程頁面</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- ==================== 匯入新教學網頁連結 Modal 視窗 ==================== -->
-    <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-ivory-200 overflow-hidden flex flex-col max-h-[92vh]">
-            <!-- Modal 頂部標題列 -->
-            <div class="px-6 py-4 bg-gradient-to-r from-mint-600 to-teal-500 text-white flex items-center justify-between gap-4">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-link text-sm" aria-hidden="true"></i>
-                    </span>
-                    <h3 id="import-modal-title" class="text-base sm:text-lg font-bold truncate">匯入新教學網頁連結</h3>
-                </div>
-                <button type="button" id="close-import-modal-btn" class="shrink-0 w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors" aria-label="關閉匯入視窗">
-                    <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
-                </button>
-            </div>
-
-            <!-- 表單內容區 -->
-            <form id="import-resource-form" class="p-6 overflow-y-auto custom-scrollbar space-y-4 text-slate-700" novalidate>
-                <p class="text-xs sm:text-sm text-slate-600 bg-ivory-100 border border-ivory-200 rounded-xl p-3.5 leading-relaxed">
-                    <i class="fa-solid fa-lightbulb text-amber-500 mr-1.5" aria-hidden="true"></i>
-                    可匯入自編 GitHub Pages 互動繪本、Canva 簡報、Wordwall 遊戲或 Padlet 討論板網址，新增後將自動儲存於此瀏覽器並顯示於課程資源庫。
-                </p>
-
-                <!-- 錯誤訊息提示框 -->
-                <div id="import-form-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold flex items-start gap-2" role="alert">
-                    <i class="fa-solid fa-triangle-exclamation mt-0.5 shrink-0" aria-hidden="true"></i>
-                    <span id="import-form-error-text">請檢查欄位輸入格式是否正確。</span>
+    <!-- 新增 / 編輯課程表單視窗 (Modal) -->
+    <div id="form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[1px]" onclick="closeFormModalOnBackdrop(event)">
+        <div class="bg-white rounded-xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
+            <form id="course-form" onsubmit="handleSaveCourse(event)">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 id="form-modal-title" class="text-lg font-bold text-ink-primary">新增線上課程</h3>
+                    <button type="button" onclick="closeFormModal()" aria-label="關閉表單"
+                        class="p-1.5 rounded-lg text-slate-400 hover:text-ink-primary hover:bg-slate-100 transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- 課程領域 -->
+                <div class="px-6 py-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                    <input type="hidden" id="edit-course-id" value="">
+
                     <div>
-                        <label for="input-category" class="block text-sm font-bold text-slate-800 mb-1.5">
-                            課程領域 <span class="text-peach-600">*</span>
+                        <label for="input-title" class="block text-sm font-semibold text-ink-primary mb-1">
+                            課程名稱 <span class="text-red-500">*</span>
                         </label>
-                        <select id="input-category" name="category" required class="w-full px-3.5 py-2.5 rounded-xl border border-ivory-300 bg-white text-slate-800 text-sm font-medium focus:border-skybrand-500">
-                            <option value="chinese">國語文領域</option>
-                            <option value="math">數學領域</option>
-                        </select>
+                        <input id="input-title" type="text" required placeholder="例如：生成式 AI 實戰工作流：從提示工程到自動化"
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15">
                     </div>
 
-                    <!-- 年級 / 版本標籤 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-category" class="block text-sm font-semibold text-ink-primary mb-1">
+                                主題分類 <span class="text-red-500">*</span>
+                            </label>
+                            <input id="input-category" type="text" list="category-suggestions" required placeholder="選擇或輸入分類名稱"
+                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15">
+                            <datalist id="category-suggestions">
+                                <option value="AI 應用與素養">
+                                <option value="研究與寫作">
+                                <option value="簡報與視覺">
+                                <option value="個人品牌與職場">
+                            </datalist>
+                        </div>
+
+                        <div>
+                            <label for="input-meta" class="block text-sm font-semibold text-ink-primary mb-1">
+                                課程規格標註
+                            </label>
+                            <input id="input-meta" type="text" placeholder="例如：3.5 小時影音 · 附講義"
+                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15">
+                        </div>
+                    </div>
+
                     <div>
-                        <label for="input-grade" class="block text-sm font-bold text-slate-800 mb-1.5">
-                            年級 / 教材標籤
+                        <label for="input-url" class="block text-sm font-semibold text-ink-primary mb-1">
+                            課程連結網址 (URL) <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" id="input-grade" name="grade" value="六年級・自編數位教材" placeholder="例如：六年級・康軒版" class="w-full px-3.5 py-2.5 rounded-xl border border-ivory-300 bg-white text-slate-800 text-sm focus:border-skybrand-500">
+                        <input id="input-url" type="url" required placeholder="https://..."
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono text-ink-primary focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15">
+                    </div>
+
+                    <div>
+                        <label for="input-summary" class="block text-sm font-semibold text-ink-primary mb-1">
+                            一句話課程重點摘要 <span class="text-red-500">*</span>
+                        </label>
+                        <input id="input-summary" type="text" required placeholder="精簡說明這門課解決什麼問題、帶給學員什麼核心能力"
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15">
+                    </div>
+
+                    <div>
+                        <label for="input-details" class="block text-sm font-semibold text-ink-primary mb-1">
+                            詳細課程介紹 (選填，點擊預覽視窗時顯示)
+                        </label>
+                        <textarea id="input-details" rows="3" placeholder="可補充課程單元重點、適合對象或學習前提..."
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"></textarea>
                     </div>
                 </div>
 
-                <!-- 資源標題 -->
-                <div>
-                    <label for="input-title" class="block text-sm font-bold text-slate-800 mb-1.5">
-                        教學資源標題 <span class="text-peach-600">*</span>
-                    </label>
-                    <input type="text" id="input-title" name="title" required placeholder="例如：互動數位繪本故事館：閱讀與創作引導" class="w-full px-3.5 py-2.5 rounded-xl border border-ivory-300 bg-white text-slate-800 text-sm focus:border-skybrand-500">
-                </div>
-
-                <!-- 網頁連結網址 -->
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <label for="input-url" class="block text-sm font-bold text-slate-800">
-                            網頁連結網址 (URL) <span class="text-peach-600">*</span>
-                        </label>
-                        <button type="button" id="fill-sample-btn" class="text-xs font-semibold text-skybrand-700 hover:text-skybrand-600 underline underline-offset-2">
-                            帶入繪本網址範例
-                        </button>
-                    </div>
-                    <input type="url" id="input-url" name="url" required placeholder="https://example.github.io/lesson/" class="w-full px-3.5 py-2.5 rounded-xl border border-ivory-300 bg-white text-slate-800 text-sm font-mono focus:border-skybrand-500">
-                </div>
-
-                <!-- 資源簡介 -->
-                <div>
-                    <label for="input-summary" class="block text-sm font-bold text-slate-800 mb-1.5">
-                        課程資源簡介 <span class="text-peach-600">*</span>
-                    </label>
-                    <textarea id="input-summary" name="summary" rows="2" required placeholder="簡述此網頁教材的教學目標與課堂使用方式..." class="w-full px-3.5 py-2.5 rounded-xl border border-ivory-300 bg-white text-slate-800 text-sm leading-relaxed focus:border-skybrand-500"></textarea>
-                </div>
-
-                <!-- 學習重點 / 課堂活動說明 -->
-                <div>
-                    <label for="input-notes" class="block text-sm font-bold text-slate-800 mb-1.5">
-                        課堂活動步驟 / 教學備註（選填，每行一項）
-                    </label>
-                    <textarea id="input-notes" name="notes" rows="3" placeholder="例如：&#10;1. 教師投影數位繪本進行共讀提問&#10;2. 學生分組討論故事結局並完成學習單" class="w-full px-3.5 py-2.5 rounded-xl border border-ivory-300 bg-white text-slate-800 text-sm leading-relaxed focus:border-skybrand-500"></textarea>
-                </div>
-
-                <!-- 跨裝置備份與還原工具列 -->
-                <div class="pt-3 border-t border-ivory-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="text-slate-500 font-medium">
-                        目前自訂連結數量：<strong id="custom-resource-count" class="text-slate-800">0</strong> 筆
-                    </span>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" id="export-json-btn" class="px-3 py-1.5 rounded-lg bg-ivory-100 hover:bg-ivory-200 text-slate-700 font-semibold border border-ivory-300 transition-colors inline-flex items-center gap-1.5">
-                            <i class="fa-solid fa-download text-skybrand-600" aria-hidden="true"></i>
-                            匯出連結備份 (.json)
-                        </button>
-                        <label for="import-json-file" class="cursor-pointer px-3 py-1.5 rounded-lg bg-ivory-100 hover:bg-ivory-200 text-slate-700 font-semibold border border-ivory-300 transition-colors inline-flex items-center gap-1.5">
-                            <i class="fa-solid fa-upload text-mint-600" aria-hidden="true"></i>
-                            還原備份檔
-                            <input type="file" id="import-json-file" accept=".json,application/json" class="sr-only">
-                        </label>
-                    </div>
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeFormModal()"
+                        class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer">
+                        取消
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 text-sm font-semibold rounded-lg bg-brand text-white hover:bg-brand-hover transition-colors cursor-pointer">
+                        儲存課程
+                    </button>
                 </div>
             </form>
-
-            <!-- Modal 底部按鈕列 -->
-            <div class="px-6 py-4 bg-ivory-50 border-t border-ivory-200 flex flex-col sm:flex-row justify-end gap-3">
-                <button type="button" id="cancel-import-btn" class="px-5 py-2.5 rounded-xl border border-ivory-300 bg-white hover:bg-ivory-100 text-slate-700 font-semibold text-sm transition-colors">
-                    取消
-                </button>
-                <button type="submit" form="import-resource-form" class="px-6 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-check" aria-hidden="true"></i>
-                    儲存並加入資源庫
-                </button>
-            </div>
         </div>
     </div>
 
-    <!-- ==================== 刪除確認對話框 Modal ==================== -->
-    <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-ivory-200 overflow-hidden">
-            <div class="p-6">
-                <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-4 border border-red-100">
-                    <i class="fa-solid fa-trash-can text-xl" aria-hidden="true"></i>
-                </div>
-                <h3 id="delete-modal-title" class="text-lg font-bold text-slate-800 mb-2">確定要移除此網頁連結嗎？</h3>
-                <p id="delete-modal-desc" class="text-sm text-slate-600 leading-relaxed">
-                    移除後將從此瀏覽器的課程資源庫中刪除該連結（建議先匯出 JSON 備份以防遺失）。
-                </p>
-            </div>
-            <div class="px-6 py-4 bg-ivory-50 border-t border-ivory-200 flex justify-end gap-3">
-                <button type="button" id="cancel-delete-btn" class="px-4 py-2 rounded-xl border border-ivory-300 bg-white hover:bg-ivory-100 text-slate-700 font-semibold text-sm transition-colors">
-                    保留連結
-                </button>
-                <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-xs transition-colors">
-                    確認移除
-                </button>
-            </div>
+    <!-- 輕量通知 Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+        <div class="bg-ink-primary text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">操作成功</span>
         </div>
     </div>
 
-    <!-- ==================== 原生 JavaScript 互動控制中心 ==================== -->
     <script>
-        (function () {
-            'use strict';
-
-            const STORAGE_KEY = 'xinpu_teaching_resources_v1';
-            let currentFilter = 'all';
-
-            /* ----------------------------------------------------------------
-               0. 全域操作提示橫幅控制
-            ---------------------------------------------------------------- */
-            const globalToast = document.getElementById('global-toast');
-            const globalToastText = document.getElementById('global-toast-text');
-            const closeToastBtn = document.getElementById('close-toast-btn');
-            let toastTimer = null;
-
-            function showToast(message) {
-                globalToastText.textContent = message;
-                globalToast.classList.remove('hidden');
-                if (toastTimer) clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    globalToast.classList.add('hidden');
-                }, 5000);
+        /**
+         * 預設線上課程資料庫 (匯出 HTML 時會自動將最新狀態寫入此處)
+         */
+        const INITIAL_COURSES = [
+            {
+                id: "c-101",
+                category: "AI 應用與素養",
+                title: "生成式 AI 實戰工作流：從精準提問到日常研究自動化",
+                summary: "建立結構化提示詞思維，將大型語言模型無縫整合至文獻整理、資料分析與報告草擬流程。",
+                details: "本課程不談空泛理論，直接拆解知識工作者每天面對的資訊超載難題。\n\n【課程重點】\n• 掌握角色設定、背景約束與少樣本引導（Few-Shot）核心技巧\n• 打造個人專屬的長文摘要與多份文件交叉比對工作流\n• 降低 AI 幻覺風險的事實查核與引用驗證標準作業程序",
+                meta: "3.5 小時線上影音 · 附提示詞模板庫",
+                url: "https://example.com/courses/ai-workflow"
+            },
+            {
+                id: "c-102",
+                category: "AI 應用與素養",
+                title: "AI 輔助程式開發與自動化工具打造：零基礎入門班",
+                summary: "無需深厚程式背景，學會運用 AI 協作撰寫腳本與微型網頁工具，解決重複性行政與數據處理任務。",
+                details: "專為非資訊背景的專業人士設計，教你如何精準描述需求，讓 AI 成為你的全天候工程師。\n\n【課程重點】\n• 學會拆解問題邏輯與閱讀基礎程式碼結構\n• 實作自動批次處理試算表、檔案更名與網頁資料擷取\n• 部署免伺服器費用的個人專屬互動小工具",
+                meta: "4 小時線上影音 · 含實作範例檔",
+                url: "https://example.com/courses/ai-coding-basics"
+            },
+            {
+                id: "c-201",
+                category: "研究與寫作",
+                title: "系統性文獻回顧與統合分析（Meta-Analysis）高效實戰",
+                summary: "從臨床與實務問題出發，完整掌握文獻檢索策略、統計圖表繪製與高品質期刊投稿寫作架構。",
+                details: "專為臨床醫師、研究生與實證研究人員規劃的濃縮課程，大幅縮短從題目發想到論文完稿的時間。\n\n【課程重點】\n• PICO 問題架構與三大資料庫精準檢索語法\n• 森林圖（Forest Plot）、漏斗圖判讀與異質性處理原則\n• 審稿人最在意的討論（Discussion）段落寫作邏輯",
+                meta: "5 小時線上影音 · 永久觀看",
+                url: "https://example.com/courses/meta-analysis"
+            },
+            {
+                id: "c-202",
+                category: "研究與寫作",
+                title: "高影響力專業寫作課：把複雜知識轉化為清晰洞見",
+                summary: "克服動筆障礙，運用金字塔原理與高可讀性段落設計，寫出讓讀者願意從頭讀到尾的深度文章。",
+                details: "無論是專業專欄、研究計畫書或深度評論，清晰的文章結構就是說服力的核心。\n\n【課程重點】\n• 標題設計與開場前三句話的注意力留存法則\n• 長文結構拆解：如何安排小標、轉折與視覺呼吸感\n• 建立可持續產出的個人知識卡片與靈感庫",
+                meta: "2.5 小時線上影音 · 附寫作檢核表",
+                url: "https://example.com/courses/professional-writing"
+            },
+            {
+                id: "c-301",
+                category: "簡報與視覺",
+                title: "專業簡報視覺化與扁平化圖表設計實務",
+                summary: "擺脫雜亂文字投影片，透過對齊、留白、色彩克制與數據視覺化，打造具高度說服力的演講簡報。",
+                details: "好的簡報不是逐字稿的投影，而是演講者觀點的視覺放大器。\n\n【課程重點】\n• 投影片版面減法原則：資訊分層與視覺動線規劃\n• 複雜數據圖表重製：讓聽眾在 3 秒內看懂關鍵趨勢\n• 學術研討會、商業提案與公開演講的版型差異策略",
+                meta: "3 小時線上影音 · 含母片設計範例",
+                url: "https://example.com/courses/presentation-design"
+            },
+            {
+                id: "c-302",
+                category: "簡報與視覺",
+                title: "學術海報與研究圖解（Graphical Abstract）設計指南",
+                summary: "針對國際研討會與期刊投稿需求，從零構築一目了然的研究視覺摘要，提升研究成果能見度。",
+                details: "在資訊爆炸的時代，一張精準的 Graphical Abstract 往往決定了讀者是否願意點開全文。\n\n【課程重點】\n• 研究流程圖與機轉示意圖的向量繪製技巧\n• 專業學術配色系統與跨平台字體選用規範\n• 國際大型研討會海報排版與現場解說動線設計",
+                meta: "2 小時線上影音 · 附向量圖示包",
+                url: "https://example.com/courses/graphical-abstract"
+            },
+            {
+                id: "c-401",
+                category: "個人品牌與職場",
+                title: "專業人士的個人網站與數位資產經營策略",
+                summary: "在演算法變動時代，建立完全由自己掌控的個人知識基地與作品集，累積長期複利影響力。",
+                details: "社群貼文容易隨時間沉沒，唯有結構化的個人網站能將你的專業履歷與代表作長期留存。\n\n【課程重點】\n• 個人品牌定位與核心代表作（Pillar Content）規劃\n• 零維護成本的極簡高質感個人頁面建置心法\n• 如何透過公開寫作吸引跨領域合作與演講邀約",
+                meta: "2.5 小時線上影音 · 永久觀看",
+                url: "https://example.com/courses/personal-website"
+            },
+            {
+                id: "c-402",
+                category: "個人品牌與職場",
+                title: "高效率時間管理與深度工作系統建立",
+                summary: "在繁重臨床、教學或專案業務中切分出完整專注時段，持續推進真正重要卻不緊急的長期目標。",
+                details: "時間管理的核心不在於塞進更多待辦事項，而在於建立保護專注力的系統邊界。\n\n【課程重點】\n• 精力週期盤點與行事曆時間區塊（Time Blocking）實作\n• 會議與即時通訊干擾降噪策略\n• 每週覆盤儀式：確保日常行動與年度核心目標對齊",
+                meta: "2 小時線上影音 · 附週計畫模板",
+                url: "https://example.com/courses/deep-work-system"
             }
-
-            closeToastBtn.addEventListener('click', () => {
-                globalToast.classList.add('hidden');
-            });
-
-            /* ----------------------------------------------------------------
-               1. 手機版漢堡選單切換邏輯
-            ---------------------------------------------------------------- */
-            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-            const mobileMenu = document.getElementById('mobile-menu');
-            const mobileMenuIcon = document.getElementById('mobile-menu-icon');
-            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
-
-            function toggleMobileMenu() {
-                const isHidden = mobileMenu.classList.contains('hidden');
-                mobileMenu.classList.toggle('hidden');
-                mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
-                mobileMenuIcon.classList.toggle('fa-bars', !isHidden);
-                mobileMenuIcon.classList.toggle('fa-xmark', isHidden);
-            }
-
-            mobileMenuBtn.addEventListener('click', toggleMobileMenu);
-
-            mobileNavLinks.forEach((link) => {
-                link.addEventListener('click', () => {
-                    mobileMenu.classList.add('hidden');
-                    mobileMenuBtn.setAttribute('aria-expanded', 'false');
-                    mobileMenuIcon.classList.remove('fa-xmark');
-                    mobileMenuIcon.classList.add('fa-bars');
-                });
-            });
-
-            /* ----------------------------------------------------------------
-               2. 領域課程資源庫篩選功能（支援內建卡片與動態匯入卡片）
-            ---------------------------------------------------------------- */
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            const curriculumGrid = document.getElementById('curriculum-grid');
-
-            function applyCategoryFilter(selectedFilter) {
-                currentFilter = selectedFilter;
-                const allCards = curriculumGrid.querySelectorAll('.curriculum-card');
-                allCards.forEach((card) => {
-                    const category = card.dataset.category;
-                    if (selectedFilter === 'all' || category === selectedFilter) {
-                        card.classList.remove('hidden');
-                    } else {
-                        card.classList.add('hidden');
-                    }
-                });
-            }
-
-            filterBtns.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const selectedFilter = btn.dataset.filter;
-
-                    // 更新按鈕視覺與 ARIA 狀態
-                    filterBtns.forEach((b) => {
-                        const isSelected = b === btn;
-                        b.setAttribute('aria-pressed', String(isSelected));
-                        b.classList.toggle('active', isSelected);
-                        b.classList.toggle('bg-skybrand-600', isSelected);
-                        b.classList.toggle('text-white', isSelected);
-                        b.classList.toggle('shadow-xs', isSelected);
-
-                        b.classList.toggle('bg-white', !isSelected);
-                        b.classList.toggle('text-slate-700', !isSelected);
-                        b.classList.toggle('border', !isSelected);
-                        b.classList.toggle('border-ivory-200', !isSelected);
-                    });
-
-                    applyCategoryFilter(selectedFilter);
-                });
-            });
-
-            /* ----------------------------------------------------------------
-               3. 教案資料庫與自訂網頁連結存取管理 (localStorage)
-            ---------------------------------------------------------------- */
-            const builtInLessons = {
-                'chinese-1': {
-                    categoryKey: 'chinese',
-                    category: '國語文領域',
-                    title: '閱讀理解策略：心智圖與關鍵句萃取',
-                    grade: '五年級上學期',
-                    duration: '4 節課（共 160 分鐘）',
-                    competency: '國-E-B1 理解與運用國語文在日常生活中學習體察他人的感受，並給予適當的回應。',
-                    steps: [
-                        '【第一節・引起動機】透過短篇生活故事提問，引導學生察覺「抓重點」與「逐字背誦」的閱讀效率差異。',
-                        '【第二節・策略示範】教師示範尋找自然段「中心句」的三個線索（首句、尾句、轉折詞後方）。',
-                        '【第三節・分組共作】四人一組運用心智圖工作紙，將課文拆解為「起因、經過、結果」三大分支節點。',
-                        '【第四節・發表與統整】各組上台進行 2 分鐘口頭摘要報告，並完成個人閱讀理解檢核單。'
-                    ],
-                    assessment: '能正確標示課文各段關鍵詞彙（佔 40%）、小組心智圖結構完整且邏輯清晰（佔 40%）、口頭摘要表達流暢（佔 20%）。'
-                },
-                'math-1': {
-                    categoryKey: 'math',
-                    category: '數學領域',
-                    title: '分數派對大作戰：等值分數與生活應用',
-                    grade: '四年級上學期',
-                    duration: '4 節課（共 160 分鐘）',
-                    competency: '數-E-A2 具備基本的算術操作能力、並能指認基本的形體與相對關係，在日常生活情境中，用數學表述與解決問題。',
-                    steps: [
-                        '【第一節・情境導入】設定「班級同樂會分披薩」任務，比較 1/2 張與 2/4 張披薩的大小關係。',
-                        '【第二節・具體操作】每位學生使用色紙進行對摺實驗，記錄並塗色找出與 1/3 相等的多組分數。',
-                        '【第三節・規律歸納】觀察分子與分母的倍數變化，歸納出擴分與約分的初步視覺概念。',
-                        '【第四節・任務闖關】完成「分數超市採購單」情境題，解決生活中不同單位分割的比較問題。'
-                    ],
-                    assessment: '能透過摺紙與畫圖正確表徵等值分數（佔 50%）、能獨立解決生活情境應用題並寫出合理算式（佔 50%）。'
-                },
-                'chinese-2': {
-                    categoryKey: 'chinese',
-                    category: '國語文領域',
-                    title: '思辨寫作工坊：議論文立場與論據建構',
-                    grade: '六年級上學期',
-                    duration: '5 節課（共 200 分鐘）',
-                    competency: '國-E-C2 與他人互動時，能適切運用語文能力表達個人想法，理解與包容不同意見。',
-                    steps: [
-                        '【第一節・議題探索】以「國小校園是否應開放午休自主閱讀」為題，練習區分客觀事實與個人觀點。',
-                        '【第二節・結構拆解】分析範文中的「論點（主張）—論據（理由與實例）—結論（呼籲）」三段式架構。',
-                        '【第三節・小組辯論】正反雙方運用論點卡片進行立場攻防，練習使用「雖然……但是……」、「由此可見」等關聯詞。',
-                        '【第四節・起草撰寫】學生選定立場並運用寫作鷹架單，完成約 350 字之結構化短文。',
-                        '【第五節・同儕互評】依據檢核規準進行同儕回饋與文字潤飾。'
-                    ],
-                    assessment: '立場鮮明且前後一致（佔 30%）、論據具備生活實例或數據支持（佔 40%）、句型與轉折詞運用適切（佔 30%）。'
-                },
-                'math-2': {
-                    categoryKey: 'math',
-                    category: '數學領域',
-                    title: '圓周率與圓面積探索：幾何切割與推導',
-                    grade: '六年級上學期',
-                    duration: '4 節課（共 160 分鐘）',
-                    competency: '數-E-B1 具備日常語言與數字及算術符號之間的轉換能力，並能熟練操作日常使用之度量衡及時間。',
-                    steps: [
-                        '【第一節・實測發現】分組測量不同直徑的圓形物品（紙杯、餐盤、飛盤）之圓周長，計算比值發現約為 3.14。',
-                        '【第二節・圓周公式】建立「圓周長 = 直徑 × 圓周率」概念，並練習已知圓周長反推直徑與半徑。',
-                        '【第三節・面積切割】將圓形教具等分為 8 份、16 份扇形，交叉拼接成近似長方形，推導「半徑 × 半徑 × 圓周率」。',
-                        '【第四節・複合圖形】解決操場跑道與扇形花圃等生活複合圖形面積計算問題。'
-                    ],
-                    assessment: '能正確操作測量並說明圓周率意義（佔 30%）、能理解並口述圓面積公式推導過程（佔 30%）、能正確計算複合圓形面積（佔 40%）。'
-                }
-            };
-
-            function loadCustomResources() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) return [];
-                    const parsed = JSON.parse(raw);
-                    return Array.isArray(parsed) ? parsed : [];
-                } catch (err) {
-                    console.warn('讀取本機教學資源失敗:', err);
-                    return [];
-                }
-            }
-
-            function saveCustomResources(list) {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-                } catch (err) {
-                    console.warn('儲存本機教學資源失敗:', err);
-                }
-            }
-
-            let customResources = loadCustomResources();
-
-            function getLessonById(id) {
-                if (builtInLessons[id]) return builtInLessons[id];
-                const found = customResources.find((item) => item.id === id);
-                if (!found) return null;
-
-                const isChinese = found.categoryKey === 'chinese';
-                const parsedSteps = found.notes && found.notes.trim()
-                    ? found.notes.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
-                    : [
-                        '【課堂導入】開啟數位教學網頁並展示單元核心主題。',
-                        '【互動探索】引導學生透過網頁教材進行觀察、操作或分組討論。',
-                        '【統整延伸】教師統整學習重點並搭配課堂口頭發表或學習單檢核。'
-                    ];
-
-                return {
-                    id: found.id,
-                    isCustom: true,
-                    categoryKey: found.categoryKey,
-                    category: isChinese ? '國語文領域' : '數學領域',
-                    title: found.title,
-                    grade: found.grade || '自編數位教材',
-                    duration: '彈性數位教學單元',
-                    competency: isChinese
-                        ? '國-E-B2 理解網際網路和資訊科技對學習的重要性，藉以擴展語文學習的範疇，並培養審慎使用各類資訊的能力。'
-                        : '數-E-B2 具備報讀、製作基本統計圖表之能力，並能運用數位工具輔助數學概念理解與問題解決。',
-                    url: found.url,
-                    summary: found.summary,
-                    steps: parsedSteps,
-                    assessment: found.summary
-                };
-            }
-
-            /* ----------------------------------------------------------------
-               4. 動態渲染使用者匯入的網頁連結卡片
-            ---------------------------------------------------------------- */
-            const customCountEl = document.getElementById('custom-resource-count');
-
-            function renderCustomCards() {
-                // 移除舊的動態卡片
-                curriculumGrid.querySelectorAll('.custom-imported-card').forEach((el) => el.remove());
-
-                customResources.forEach((item) => {
-                    const isChinese = item.categoryKey === 'chinese';
-                    const article = document.createElement('article');
-                    article.className = `curriculum-card custom-imported-card bg-white rounded-2xl border border-ivory-200 ${isChinese ? 'hover:border-peach-200' : 'hover:border-skybrand-200'} flex flex-col justify-between overflow-hidden group`;
-                    article.dataset.category = item.categoryKey;
-
-                    const topBarClass = isChinese
-                        ? 'from-orange-400 to-amber-400'
-                        : 'from-skybrand-400 to-teal-400';
-                    const badgeClass = isChinese
-                        ? 'bg-peach-100 text-peach-700 border-peach-200'
-                        : 'bg-skybrand-100 text-skybrand-700 border-skybrand-200';
-                    const iconClass = isChinese
-                        ? 'fa-pen-nib text-peach-600'
-                        : 'fa-shapes text-skybrand-600';
-                    const titleHoverClass = isChinese
-                        ? 'group-hover:text-peach-700'
-                        : 'group-hover:text-skybrand-700';
-
-                    article.innerHTML = `
-                        <div>
-                            <div class="h-1.5 bg-gradient-to-r ${topBarClass}"></div>
-                            <div class="p-6 sm:p-7">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="px-3 py-1 rounded-lg text-xs font-bold ${badgeClass} border inline-flex items-center gap-1.5">
-                                            <i class="fa-solid ${iconClass}" aria-hidden="true"></i>
-                                            ${isChinese ? '國語文領域' : '數學領域'}
-                                        </span>
-                                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-mint-50 text-mint-700 border border-mint-200 inline-flex items-center gap-1">
-                                            <i class="fa-solid fa-link text-mint-600" aria-hidden="true"></i>
-                                            自訂連結
-                                        </span>
-                                    </div>
-                                    <span class="px-3 py-1 rounded-lg text-xs font-medium bg-ivory-100 text-slate-600 border border-ivory-200">
-                                        ${escapeHtml(item.grade || '自編數位教材')}
-                                    </span>
-                                </div>
-                                <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-3 ${titleHoverClass} transition-colors leading-snug">
-                                    ${escapeHtml(item.title)}
-                                </h3>
-                                <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-3">
-                                    ${escapeHtml(item.summary)}
-                                </p>
-                                <div class="text-xs text-slate-500 font-mono bg-ivory-100 px-3 py-1.5 rounded-lg border border-ivory-200 truncate">
-                                    <i class="fa-solid fa-globe text-skybrand-600 mr-1.5" aria-hidden="true"></i>${escapeHtml(item.url)}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="px-6 sm:px-7 pb-6 pt-4 border-t border-ivory-200 bg-ivory-50 flex flex-wrap items-center gap-2.5">
-                            <a href="${escapeAttribute(item.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs">
-                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                                開啟網頁連結
-                            </a>
-                            <button type="button" data-lesson-id="${escapeAttribute(item.id)}" class="open-lesson-btn py-2.5 px-3.5 rounded-xl bg-skybrand-600 hover:bg-skybrand-700 text-white font-semibold text-sm transition-colors inline-flex items-center justify-center gap-1.5 shadow-xs">
-                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                                預覽詳情
-                            </button>
-                            <button type="button" data-delete-id="${escapeAttribute(item.id)}" class="delete-custom-btn py-2.5 px-3 rounded-xl bg-white hover:bg-red-50 text-slate-600 hover:text-red-600 border border-ivory-300 hover:border-red-200 font-semibold text-sm transition-colors inline-flex items-center justify-center" aria-label="刪除此自訂網頁連結" title="刪除此自訂網頁連結">
-                                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    `;
-
-                    curriculumGrid.appendChild(article);
-                });
-
-                if (customCountEl) {
-                    customCountEl.textContent = String(customResources.length);
-                }
-
-                // 重新套用目前選擇的領域篩選條件
-                applyCategoryFilter(currentFilter);
-            }
-
-            function escapeHtml(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
-            }
-
-            function escapeAttribute(str) {
-                return escapeHtml(str);
-            }
-
-            /* ----------------------------------------------------------------
-               5. 教案預覽與下載 Modal 互動系統（支援外部連結與事件委派）
-            ---------------------------------------------------------------- */
-            const lessonModal = document.getElementById('lesson-modal');
-            const closeModalBtn = document.getElementById('close-modal-btn');
-            const closeModalFooterBtn = document.getElementById('close-modal-footer-btn');
-            const downloadLessonBtn = document.getElementById('download-lesson-btn');
-            const downloadFeedback = document.getElementById('download-feedback');
-            const modalExternalLinkBox = document.getElementById('modal-external-link-box');
-            const modalUrlText = document.getElementById('modal-url-text');
-            const modalExternalLinkBtn = document.getElementById('modal-external-link-btn');
-
-            let currentLessonKey = null;
-            let lastFocusedTrigger = null;
-
-            function openLessonModal(lessonKey, triggerEl) {
-                const data = getLessonById(lessonKey);
-                if (!data) return;
-
-                currentLessonKey = lessonKey;
-                lastFocusedTrigger = triggerEl || document.activeElement;
-
-                document.getElementById('modal-badge').textContent = data.category;
-                document.getElementById('modal-title').textContent = data.title;
-                document.getElementById('modal-grade').textContent = data.grade;
-                document.getElementById('modal-duration').textContent = data.duration;
-                document.getElementById('modal-competency').textContent = data.competency;
-                document.getElementById('modal-assessment').textContent = data.assessment;
-
-                // 若此資源包含網頁連結，顯示外部網頁傳送門
-                if (data.url) {
-                    modalUrlText.textContent = data.url;
-                    modalExternalLinkBtn.href = data.url;
-                    modalExternalLinkBox.classList.remove('hidden');
-                } else {
-                    modalExternalLinkBox.classList.add('hidden');
-                    modalExternalLinkBtn.href = '#';
-                }
-
-                const stepsList = document.getElementById('modal-steps');
-                stepsList.innerHTML = '';
-                data.steps.forEach((step) => {
-                    const li = document.createElement('li');
-                    li.className = 'flex items-start gap-2.5';
-                    li.innerHTML = `<i class="fa-solid fa-caret-right text-skybrand-600 mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(step)}</span>`;
-                    stepsList.appendChild(li);
-                });
-
-                downloadFeedback.classList.add('hidden');
-                lessonModal.classList.remove('hidden');
-                lessonModal.classList.add('flex');
-                document.body.style.overflow = 'hidden';
-
-                closeModalBtn.focus();
-            }
-
-            function closeLessonModal() {
-                if (lessonModal.classList.contains('hidden')) return;
-                lessonModal.classList.add('hidden');
-                lessonModal.classList.remove('flex');
-                document.body.style.overflow = '';
-
-                if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
-                    lastFocusedTrigger.focus();
-                }
-            }
-
-            // 使用事件委派監聽所有卡片上的「預覽詳情」與「刪除」按鈕
-            curriculumGrid.addEventListener('click', (e) => {
-                const previewBtn = e.target.closest('.open-lesson-btn');
-                if (previewBtn) {
-                    openLessonModal(previewBtn.dataset.lessonId, previewBtn);
-                    return;
-                }
-
-                const deleteBtn = e.target.closest('.delete-custom-btn');
-                if (deleteBtn) {
-                    openDeleteConfirmModal(deleteBtn.dataset.deleteId, deleteBtn);
-                }
-            });
-
-            closeModalBtn.addEventListener('click', closeLessonModal);
-            closeModalFooterBtn.addEventListener('click', closeLessonModal);
-
-            lessonModal.addEventListener('click', (e) => {
-                if (e.target === lessonModal) {
-                    closeLessonModal();
-                }
-            });
-
-            // 下載 UTF-8 BOM 編碼之 .txt 教案大綱檔案
-            downloadLessonBtn.addEventListener('click', () => {
-                const data = getLessonById(currentLessonKey);
-                if (!data) return;
-
-                const lines = [
-                    '============================================================',
-                    '新埔國小教學工作坊 | 智彬數位教學 — 教案大綱檔案',
-                    '============================================================',
-                    `【領域類別】${data.category}`,
-                    `【單元名稱】${data.title}`,
-                    `【適用年段】${data.grade}`,
-                    `【建議節數】${data.duration}`,
-                    ...(data.url ? [`【教學網頁】${data.url}`] : []),
-                    `【核心素養】${data.competency}`,
-                    '',
-                    '------------------------------------------------------------',
-                    '一、教學活動流程大綱',
-                    '------------------------------------------------------------',
-                    ...data.steps.map((s) => `• ${s}`),
-                    '',
-                    '------------------------------------------------------------',
-                    '二、學習單與評量重點',
-                    '------------------------------------------------------------',
-                    data.assessment,
-                    '',
-                    '============================================================',
-                    '匯出時間：' + new Date().toLocaleString('zh-TW')
-                ];
-
-                const content = '\uFEFF' + lines.join('\r\n');
-                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${data.title}_教案大綱.txt`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-
-                downloadFeedback.classList.remove('hidden');
-            });
-
-            /* ----------------------------------------------------------------
-               6. 匯入新網頁連結 Modal 與表單驗證、JSON 備份還原邏輯
-            ---------------------------------------------------------------- */
-            const importModal = document.getElementById('import-modal');
-            const openImportBtns = [
-                document.getElementById('open-import-modal-btn'),
-                document.getElementById('header-import-btn'),
-                document.getElementById('mobile-import-btn')
-            ].filter(Boolean);
-            const closeImportModalBtn = document.getElementById('close-import-modal-btn');
-            const cancelImportBtn = document.getElementById('cancel-import-btn');
-            const importForm = document.getElementById('import-resource-form');
-            const importFormError = document.getElementById('import-form-error');
-            const importFormErrorText = document.getElementById('import-form-error-text');
-            const fillSampleBtn = document.getElementById('fill-sample-btn');
-            const exportJsonBtn = document.getElementById('export-json-btn');
-            const importJsonFileInput = document.getElementById('import-json-file');
-
-            let importTriggerEl = null;
-
-            function openImportModal(triggerEl) {
-                importTriggerEl = triggerEl || document.activeElement;
-                importFormError.classList.add('hidden');
-                customCountEl.textContent = String(customResources.length);
-                importModal.classList.remove('hidden');
-                importModal.classList.add('flex');
-                document.body.style.overflow = 'hidden';
-                document.getElementById('input-title').focus();
-            }
-
-            function closeImportModal() {
-                if (importModal.classList.contains('hidden')) return;
-                importModal.classList.add('hidden');
-                importModal.classList.remove('flex');
-                document.body.style.overflow = '';
-                if (importTriggerEl && typeof importTriggerEl.focus === 'function') {
-                    importTriggerEl.focus();
-                }
-            }
-
-            openImportBtns.forEach((btn) => {
-                btn.addEventListener('click', () => openImportModal(btn));
-            });
-
-            closeImportModalBtn.addEventListener('click', closeImportModal);
-            cancelImportBtn.addEventListener('click', closeImportModal);
-
-            importModal.addEventListener('click', (e) => {
-                if (e.target === importModal) {
-                    closeImportModal();
-                }
-            });
-
-            // 一鍵帶入繪本網址範例方便教師測試
-            fillSampleBtn.addEventListener('click', () => {
-                document.getElementById('input-category').value = 'chinese';
-                document.getElementById('input-grade').value = '中年級・數位繪本共讀';
-                document.getElementById('input-title').value = '數位兒童繪本故事館：線上共讀與語文表達';
-                document.getElementById('input-url').value = 'https://lioneer32232002-commits.github.io/kids-picture-books/';
-                document.getElementById('input-summary').value = '整合線上兒童數位繪本與朗讀引導，適合課堂大螢幕共讀及學生平板自主閱讀延伸討論。';
-                document.getElementById('input-notes').value = '1. 【共讀暖身】展示繪本封面與標題，引導學生預測故事情節。\n2. 【深入閱讀】逐頁導讀並提問角色情緒與關鍵事件。\n3. 【延伸發表】請學生分享最喜歡的段落並完成閱讀心得單。';
-                importFormError.classList.add('hidden');
-            });
-
-            function showImportError(msg) {
-                importFormErrorText.textContent = msg;
-                importFormError.classList.remove('hidden');
-            }
-
-            importForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                importFormError.classList.add('hidden');
-
-                const categoryKey = document.getElementById('input-category').value;
-                const grade = document.getElementById('input-grade').value.trim() || '自編數位教材';
-                const title = document.getElementById('input-title').value.trim();
-                const url = document.getElementById('input-url').value.trim();
-                const summary = document.getElementById('input-summary').value.trim();
-                const notes = document.getElementById('input-notes').value.trim();
-
-                if (!title) {
-                    showImportError('請輸入「教學資源標題」。');
-                    document.getElementById('input-title').focus();
-                    return;
-                }
-
-                if (!url || !/^https?:\/\/.+/i.test(url)) {
-                    showImportError('請輸入有效的網頁連結網址（必須以 http:// 或 https:// 開頭）。');
-                    document.getElementById('input-url').focus();
-                    return;
-                }
-
-                try {
-                    new URL(url);
-                } catch (_) {
-                    showImportError('網址格式不正確，請確認是否包含完整網域名稱。');
-                    document.getElementById('input-url').focus();
-                    return;
-                }
-
-                if (!summary) {
-                    showImportError('請輸入「課程資源簡介」，方便日後備課辨識。');
-                    document.getElementById('input-summary').focus();
-                    return;
-                }
-
-                const newItem = {
-                    id: 'custom-' + Date.now(),
-                    categoryKey: categoryKey === 'math' ? 'math' : 'chinese',
-                    grade,
-                    title,
-                    url,
-                    summary,
-                    notes,
-                    createdAt: new Date().toISOString()
-                };
-
-                customResources.unshift(newItem);
-                saveCustomResources(customResources);
-                renderCustomCards();
-
-                importForm.reset();
-                document.getElementById('input-grade').value = '六年級・自編數位教材';
-                closeImportModal();
-                showToast(`已成功匯入「${newItem.title}」至課程資源庫！`);
-            });
-
-            // 匯出 JSON 備份檔
-            exportJsonBtn.addEventListener('click', () => {
-                if (customResources.length === 0) {
-                    showImportError('目前尚無任何自訂網頁連結可供匯出。');
-                    return;
-                }
-                const jsonStr = JSON.stringify(customResources, null, 2);
-                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `新埔國小_自訂教學連結備份_${new Date().toISOString().slice(0, 10)}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showToast(`已匯出 ${customResources.length} 筆自訂網頁連結備份檔！`);
-            });
-
-            // 還原 / 匯入 JSON 備份檔
-            importJsonFileInput.addEventListener('change', (e) => {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-
-                const reader = new FileReader();
-                reader.onload = function (event) {
-                    try {
-                        const parsed = JSON.parse(event.target.result);
-                        if (!Array.isArray(parsed)) {
-                            throw new Error('格式非陣列');
-                        }
-
-                        const validItems = parsed.filter(
-                            (item) => item && typeof item.title === 'string' && typeof item.url === 'string' && /^https?:\/\//i.test(item.url)
-                        ).map((item, idx) => ({
-                            id: item.id || `custom-imported-${Date.now()}-${idx}`,
-                            categoryKey: item.categoryKey === 'math' ? 'math' : 'chinese',
-                            grade: item.grade || '自編數位教材',
-                            title: item.title.trim(),
-                            url: item.url.trim(),
-                            summary: (item.summary || '匯入之數位教學網頁資源').trim(),
-                            notes: (item.notes || '').trim(),
-                            createdAt: item.createdAt || new Date().toISOString()
-                        }));
-
-                        if (validItems.length === 0) {
-                            showImportError('備份檔中找不到有效的教學網頁連結資料。');
-                            return;
-                        }
-
-                        // 依網址與標題去重合併
-                        const existingSignatures = new Set(customResources.map((r) => `${r.title}|${r.url}`));
-                        let addedCount = 0;
-                        validItems.forEach((item) => {
-                            const sig = `${item.title}|${item.url}`;
-                            if (!existingSignatures.has(sig)) {
-                                customResources.push(item);
-                                existingSignatures.add(sig);
-                                addedCount++;
-                            }
-                        });
-
-                        saveCustomResources(customResources);
-                        renderCustomCards();
-                        closeImportModal();
-                        showToast(`備份還原完成！共新增 ${addedCount} 筆不重複的教學網頁連結。`);
-                    } catch (_) {
-                        showImportError('無法解析 JSON 備份檔案，請確認檔案格式是否正確。');
-                    } finally {
-                        importJsonFileInput.value = '';
-                    }
-                };
-                reader.readAsText(file, 'utf-8');
-            });
-
-            /* ----------------------------------------------------------------
-               7. 刪除確認對話框 Modal
-            ---------------------------------------------------------------- */
-            const deleteConfirmModal = document.getElementById('delete-confirm-modal');
-            const deleteModalDesc = document.getElementById('delete-modal-desc');
-            const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
-            const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
-
-            let pendingDeleteId = null;
-            let deleteTriggerEl = null;
-
-            function openDeleteConfirmModal(id, triggerEl) {
-                const target = customResources.find((r) => r.id === id);
-                if (!target) return;
-
-                pendingDeleteId = id;
-                deleteTriggerEl = triggerEl || document.activeElement;
-                deleteModalDesc.textContent = `確定要從課程資源庫移除「${target.title}」嗎？移除後將無法復原。`;
-
-                deleteConfirmModal.classList.remove('hidden');
-                deleteConfirmModal.classList.add('flex');
-                document.body.style.overflow = 'hidden';
-                cancelDeleteBtn.focus();
-            }
-
-            function closeDeleteConfirmModal() {
-                if (deleteConfirmModal.classList.contains('hidden')) return;
-                deleteConfirmModal.classList.add('hidden');
-                deleteConfirmModal.classList.remove('flex');
-                document.body.style.overflow = '';
-                pendingDeleteId = null;
-                if (deleteTriggerEl && typeof deleteTriggerEl.focus === 'function') {
-                    deleteTriggerEl.focus();
-                }
-            }
-
-            cancelDeleteBtn.addEventListener('click', closeDeleteConfirmModal);
-            deleteConfirmModal.addEventListener('click', (e) => {
-                if (e.target === deleteConfirmModal) {
-                    closeDeleteConfirmModal();
-                }
-            });
-
-            confirmDeleteBtn.addEventListener('click', () => {
-                if (!pendingDeleteId) return;
-                const removedItem = customResources.find((r) => r.id === pendingDeleteId);
-                customResources = customResources.filter((r) => r.id !== pendingDeleteId);
-                saveCustomResources(customResources);
-                renderCustomCards();
-                closeDeleteConfirmModal();
-                if (removedItem) {
-                    showToast(`已移除「${removedItem.title}」。`);
-                }
-            });
-
-            // 全域 ESC 鍵關閉任何開啟中的 Modal
+        ];
+
+        const STORAGE_KEY = 'innovarad_style_courses_v1';
+
+        // 應用程式狀態
+        let state = {
+            courses: [],
+            selectedCategory: 'ALL',
+            searchQuery: '',
+            viewMode: 'grouped', // 'grouped' | 'flat'
+            isManageMode: false
+        };
+
+        /**
+         * 初始化載入資料與綁定事件
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            loadCourses();
+            renderAll();
+
+            // 支援 ESC 鍵關閉彈窗
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
-                    if (!deleteConfirmModal.classList.contains('hidden')) {
-                        closeDeleteConfirmModal();
-                    } else if (!importModal.classList.contains('hidden')) {
-                        closeImportModal();
-                    } else if (!lessonModal.classList.contains('hidden')) {
-                        closeLessonModal();
-                    }
+                    closePreviewModal();
+                    closeFormModal();
                 }
             });
+        });
 
-            // 初始化渲染已儲存的自訂教學連結卡片
-            renderCustomCards();
-        })();
+        /**
+         * 從 LocalStorage 讀取課程，若無則使用 INITIAL_COURSES
+         */
+        function loadCourses() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        state.courses = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('無法讀取本機儲存資料，將使用預設課程清單。', err);
+            }
+            state.courses = JSON.parse(JSON.stringify(INITIAL_COURSES));
+        }
+
+        /**
+         * 儲存課程至 LocalStorage
+         */
+        function saveCoursesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.courses));
+            } catch (err) {
+                console.warn('儲存至本機失敗', err);
+            }
+        }
+
+        /**
+         * 渲染整個畫面（分類標籤 + 課程列表 + 計數器）
+         */
+        function renderAll() {
+            renderCategoryTabs();
+            renderCourseList();
+        }
+
+        /**
+         * 取得所有不重複的主題分類
+         */
+        function getCategories() {
+            const cats = [];
+            state.courses.forEach(c => {
+                if (c.category && !cats.includes(c.category)) {
+                    cats.push(c.category);
+                }
+            });
+            return cats;
+        }
+
+        /**
+         * 渲染頂部分類篩選標籤列
+         */
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            const categories = getCategories();
+
+            // 若目前選中的分類已被刪除，自動切回全部
+            if (state.selectedCategory !== 'ALL' && !categories.includes(state.selectedCategory)) {
+                state.selectedCategory = 'ALL';
+            }
+
+            const allTabs = [
+                { key: 'ALL', label: '全部課程' },
+                ...categories.map(cat => ({ key: cat, label: cat }))
+            ];
+
+            container.innerHTML = allTabs.map(tab => {
+                const isActive = state.selectedCategory === tab.key;
+                const activeClasses = isActive
+                    ? 'bg-brand text-white border-brand shadow-2xs'
+                    : 'bg-white text-ink-secondary border-slate-200 hover:border-brand/50 hover:text-brand';
+                return `
+                    <button type="button"
+                        onclick="selectCategory('${escapeHtml(tab.key)}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border whitespace-nowrap transition-colors cursor-pointer ${activeClasses}">
+                        ${escapeHtml(tab.label)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 依據目前篩選條件過濾課程
+         */
+        function getFilteredCourses() {
+            const q = state.searchQuery.trim().toLowerCase();
+            return state.courses.filter(course => {
+                const matchCat = state.selectedCategory === 'ALL' || course.category === state.selectedCategory;
+                if (!matchCat) return false;
+                if (!q) return true;
+
+                const inTitle = (course.title || '').toLowerCase().includes(q);
+                const inSummary = (course.summary || '').toLowerCase().includes(q);
+                const inCat = (course.category || '').toLowerCase().includes(q);
+                const inDetails = (course.details || '').toLowerCase().includes(q);
+                return inTitle || inSummary || inCat || inDetails;
+            });
+        }
+
+        /**
+         * 渲染核心課程列表（支援「依主題分類」與「完整清冊」兩種極簡條列排版）
+         */
+        function renderCourseList() {
+            const container = document.getElementById('course-list-container');
+            const emptyState = document.getElementById('empty-state');
+            const counterEl = document.getElementById('course-counter');
+
+            const filtered = getFilteredCourses();
+            counterEl.textContent = `顯示 ${filtered.length} / ${state.courses.length} 門課程`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // 決定是否依主題分組顯示
+            if (state.viewMode === 'grouped' && state.selectedCategory === 'ALL') {
+                const categories = getCategories();
+                let html = '<div class="space-y-12">';
+
+                categories.forEach(cat => {
+                    const groupCourses = filtered.filter(c => c.category === cat);
+                    if (groupCourses.length === 0) return;
+
+                    html += `
+                        <div class="course-group">
+                            <div class="flex items-center justify-between border-b-2 border-ink-primary pb-2.5 mb-2">
+                                <h2 class="text-lg sm:text-xl font-bold text-ink-primary tracking-tight flex items-center gap-2">
+                                    <span class="w-1.5 h-4 bg-brand rounded-xs inline-block"></span>
+                                    ${escapeHtml(cat)}
+                                </h2>
+                                <span class="text-xs font-medium text-ink-muted">${groupCourses.length} 門課程</span>
+                            </div>
+                            <ul class="divide-y divide-slate-200/90">
+                                ${groupCourses.map(course => renderCourseRow(course, false)).join('')}
+                            </ul>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                // 單一主題或完整清冊模式：顯示每筆的分類標籤
+                container.innerHTML = `
+                    <div class="border-t border-slate-200">
+                        <ul class="divide-y divide-slate-200/90">
+                            ${filtered.map(course => renderCourseRow(course, true)).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * 渲染單一課程條列項目（高對比、清晰可點擊標題連結、摘要與前往指示）
+         */
+        function renderCourseRow(course, showCategoryBadge) {
+            const safeId = escapeHtml(course.id);
+            const safeTitle = escapeHtml(course.title);
+            const safeSummary = escapeHtml(course.summary);
+            const safeCategory = escapeHtml(course.category);
+            const safeMeta = course.meta ? escapeHtml(course.meta) : '';
+            const safeUrl = escapeHtml(course.url);
+
+            const manageControls = state.isManageMode ? `
+                <div class="mt-3 pt-2.5 border-t border-dashed border-slate-200 flex items-center gap-2">
+                    <button type="button" onclick="openCourseFormModal('${safeId}')"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 text-ink-primary hover:bg-brand hover:text-white transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                        </svg>
+                        編輯此課程
+                    </button>
+                    <button type="button" onclick="deleteCourse('${safeId}')"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        刪除
+                    </button>
+                    <span class="text-xs font-mono text-slate-400 truncate ml-auto hidden sm:inline">${safeUrl}</span>
+                </div>
+            ` : '';
+
+            return `
+                <li class="group py-5 sm:py-6 transition-colors hover:bg-slate-50/70 -mx-3 px-3 rounded-lg">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-6">
+                        <div class="space-y-1.5 flex-1 min-w-0">
+                            <!-- 分類與規格資訊列 -->
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                ${showCategoryBadge ? `
+                                    <span class="inline-block font-semibold text-brand bg-brand-light px-2 py-0.5 rounded-md">
+                                        ${safeCategory}
+                                    </span>
+                                ` : ''}
+                                ${safeMeta ? `
+                                    <span class="text-ink-muted font-normal">${safeMeta}</span>
+                                ` : ''}
+                            </div>
+
+                            <!-- 清晰可點擊的課程名稱連結 (點擊開啟詳情預覽視窗，亦提供直接跳轉) -->
+                            <h3 class="text-lg sm:text-[19px] font-bold leading-snug">
+                                <a href="${safeUrl}"
+                                   onclick="handleCourseTitleClick(event, '${safeId}')"
+                                   class="text-ink-primary group-hover:text-brand underline decoration-transparent group-hover:decoration-brand/40 underline-offset-4 transition-all inline-block">
+                                    ${safeTitle}
+                                </a>
+                            </h3>
+
+                            <!-- 一句話精準重點摘要 -->
+                            <p class="text-sm sm:text-[15px] text-ink-secondary leading-relaxed">
+                                ${safeSummary}
+                            </p>
+                        </div>
+
+                        <!-- 右側引導連結區 -->
+                        <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0 pt-1 sm:pt-0.5">
+                            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:text-brand-hover group-hover:translate-x-0.5 transition-all whitespace-nowrap">
+                                <span>前往課程</span>
+                                <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+                            </a>
+                            <button type="button" onclick="openPreviewModal('${safeId}')"
+                                class="text-xs text-ink-muted hover:text-ink-primary underline decoration-slate-300 underline-offset-2 cursor-pointer">
+                                課程大綱摘要
+                            </button>
+                        </div>
+                    </div>
+                    ${manageControls}
+                </li>
+            `;
+        }
+
+        /**
+         * 點擊課程標題時的行為：開啟課程詳情預覽 Modal（若按住 Ctrl/Cmd 則直接開新分頁）
+         */
+        function handleCourseTitleClick(event, courseId) {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) {
+                return;
+            }
+            event.preventDefault();
+            openPreviewModal(courseId);
+        }
+
+        /**
+         * 開啟課程詳情預覽視窗 (Modal)
+         */
+        function openPreviewModal(courseId) {
+            const course = state.courses.find(c => c.id === courseId);
+            if (!course) return;
+
+            document.getElementById('modal-course-category').textContent = course.category;
+            document.getElementById('modal-course-title').textContent = course.title;
+            document.getElementById('modal-course-summary').textContent = course.summary;
+
+            const detailsWrapper = document.getElementById('modal-course-details-wrapper');
+            const detailsEl = document.getElementById('modal-course-details');
+            if (course.details && course.details.trim()) {
+                detailsEl.textContent = course.details;
+                detailsWrapper.classList.remove('hidden');
+            } else {
+                detailsWrapper.classList.add('hidden');
+            }
+
+            document.getElementById('modal-course-meta').textContent = course.meta || '線上數位課程';
+            document.getElementById('modal-course-url-display').textContent = course.url;
+            document.getElementById('modal-external-link').href = course.url;
+
+            const modal = document.getElementById('preview-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePreviewModal() {
+            const modal = document.getElementById('preview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function closePreviewModalOnBackdrop(event) {
+            if (event.target === event.currentTarget) {
+                closePreviewModal();
+            }
+        }
+
+        /**
+         * 切換分類篩選
+         */
+        function selectCategory(category) {
+            state.selectedCategory = category;
+            renderAll();
+        }
+
+        /**
+         * 即時搜尋處理
+         */
+        function handleSearch(value) {
+            state.searchQuery = value;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (value.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+                clearBtn.classList.add('flex');
+            } else {
+                clearBtn.classList.add('hidden');
+                clearBtn.classList.remove('flex');
+            }
+            renderCourseList();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+            input.focus();
+        }
+
+        function resetFilters() {
+            state.selectedCategory = 'ALL';
+            clearSearch();
+            renderAll();
+        }
+
+        /**
+         * 切換排列方式（依主題分類 / 完整清冊）
+         */
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            const groupedBtn = document.getElementById('view-grouped-btn');
+            const flatBtn = document.getElementById('view-flat-btn');
+
+            if (mode === 'grouped') {
+                groupedBtn.className = 'px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer bg-slate-100 text-ink-primary';
+                flatBtn.className = 'px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-ink-muted hover:text-ink-primary';
+            } else {
+                flatBtn.className = 'px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer bg-slate-100 text-ink-primary';
+                groupedBtn.className = 'px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer text-ink-muted hover:text-ink-primary';
+            }
+            renderCourseList();
+        }
+
+        /**
+         * 切換「管理課程」編輯模式
+         */
+        function toggleManageMode() {
+            state.isManageMode = !state.isManageMode;
+            const toolbar = document.getElementById('manage-toolbar');
+            const manageBtn = document.getElementById('toggle-manage-btn');
+            const manageBtnText = document.getElementById('manage-btn-text');
+            const exportBtn = document.getElementById('export-html-btn');
+
+            if (state.isManageMode) {
+                toolbar.classList.remove('hidden');
+                exportBtn.classList.remove('hidden');
+                exportBtn.classList.add('inline-flex');
+                manageBtn.classList.add('border-brand', 'text-brand', 'bg-brand-light');
+                manageBtnText.textContent = '完成管理';
+                showToast('已進入課程管理模式，可隨時新增或編輯連結');
+            } else {
+                toolbar.classList.add('hidden');
+                exportBtn.classList.add('hidden');
+                exportBtn.classList.remove('inline-flex');
+                manageBtn.classList.remove('border-brand', 'text-brand', 'bg-brand-light');
+                manageBtnText.textContent = '管理課程';
+            }
+            renderCourseList();
+        }
+
+        /**
+         * 開啟新增 / 編輯課程表單視窗
+         */
+        function openCourseFormModal(courseId = '') {
+            const form = document.getElementById('course-form');
+            form.reset();
+
+            const modalTitle = document.getElementById('form-modal-title');
+            const idInput = document.getElementById('edit-course-id');
+
+            if (courseId) {
+                const course = state.courses.find(c => c.id === courseId);
+                if (!course) return;
+                modalTitle.textContent = '編輯課程資訊';
+                idInput.value = course.id;
+                document.getElementById('input-title').value = course.title;
+                document.getElementById('input-category').value = course.category;
+                document.getElementById('input-meta').value = course.meta || '';
+                document.getElementById('input-url').value = course.url;
+                document.getElementById('input-summary').value = course.summary;
+                document.getElementById('input-details').value = course.details || '';
+            } else {
+                modalTitle.textContent = '新增線上課程';
+                idInput.value = '';
+                if (state.selectedCategory !== 'ALL') {
+                    document.getElementById('input-category').value = state.selectedCategory;
+                }
+            }
+
+            const modal = document.getElementById('form-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFormModal() {
+            const modal = document.getElementById('form-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function closeFormModalOnBackdrop(event) {
+            if (event.target === event.currentTarget) {
+                closeFormModal();
+            }
+        }
+
+        /**
+         * 儲存新增或修改的課程
+         */
+        function handleSaveCourse(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-course-id').value.trim();
+            const title = document.getElementById('input-title').value.trim();
+            const category = document.getElementById('input-category').value.trim() || '精選課程';
+            const meta = document.getElementById('input-meta').value.trim();
+            const url = document.getElementById('input-url').value.trim();
+            const summary = document.getElementById('input-summary').value.trim();
+            const details = document.getElementById('input-details').value.trim();
+
+            if (!title || !url || !summary) return;
+
+            if (id) {
+                const index = state.courses.findIndex(c => c.id === id);
+                if (index !== -1) {
+                    state.courses[index] = { id, category, title, summary, details, meta, url };
+                    showToast('已更新課程資訊');
+                }
+            } else {
+                const newCourse = {
+                    id: 'c-' + Date.now(),
+                    category,
+                    title,
+                    summary,
+                    details,
+                    meta,
+                    url
+                };
+                state.courses.unshift(newCourse);
+                showToast('已新增課程至目錄');
+            }
+
+            saveCoursesToStorage();
+            closeFormModal();
+            renderAll();
+        }
+
+        /**
+         * 刪除指定課程（不使用原生 confirm，提供即時刪除並可重設恢復）
+         */
+        function deleteCourse(courseId) {
+            state.courses = state.courses.filter(c => c.id !== courseId);
+            saveCoursesToStorage();
+            renderAll();
+            showToast('已移除該筆課程');
+        }
+
+        /**
+         * 重設為預設範例課程
+         */
+        function resetDefaultCourses() {
+            state.courses = JSON.parse(JSON.stringify(INITIAL_COURSES));
+            saveCoursesToStorage();
+            renderAll();
+            showToast('已恢復為預設範例課程清單');
+        }
+
+        /**
+         * 一鍵匯出包含最新課程資料的完整可獨立部署 HTML 原始碼檔案
+         */
+        function exportStandaloneHTML() {
+            try {
+                // 取得目前完整文件的 HTML 結構
+                const docClone = document.documentElement.cloneNode(true);
+
+                // 確保匯出時管理面板與彈窗處於乾淨隱藏狀態
+                const manageToolbar = docClone.querySelector('#manage-toolbar');
+                if (manageToolbar) manageToolbar.classList.add('hidden');
+
+                const exportBtn = docClone.querySelector('#export-html-btn');
+                if (exportBtn) {
+                    exportBtn.classList.add('hidden');
+                    exportBtn.classList.remove('inline-flex');
+                }
+
+                const manageBtn = docClone.querySelector('#toggle-manage-btn');
+                if (manageBtn) manageBtn.classList.remove('border-brand', 'text-brand', 'bg-brand-light');
+
+                const manageBtnText = docClone.querySelector('#manage-btn-text');
+                if (manageBtnText) manageBtnText.textContent = '管理課程';
+
+                // 將最新 state.courses 序列化並替換 script 中的 INITIAL_COURSES
+                const serializedCourses = JSON.stringify(state.courses, null, 12);
+                const scripts = docClone.querySelectorAll('script');
+                scripts.forEach(script => {
+                    if (script.textContent.includes('const INITIAL_COURSES =')) {
+                        script.textContent = script.textContent.replace(
+                            /const INITIAL_COURSES = \[[\s\S]*?\];/,
+                            `const INITIAL_COURSES = ${serializedCourses};`
+                        );
+                    }
+                });
+
+                const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+                const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+                const downloadUrl = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = 'online-courses-directory.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(downloadUrl);
+
+                showToast('已匯出最新完整 HTML 檔案（online-courses-directory.html）');
+            } catch (err) {
+                console.error('匯出失敗：', err);
+                showToast('匯出過程發生錯誤，請稍後再試');
+            }
+        }
+
+        /**
+         * 顯示右下角輕量通知訊息
+         */
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        /**
+         * HTML 特殊字元跳脫，防止 XSS
+         */
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
     </script>
 </body>
 </html>
