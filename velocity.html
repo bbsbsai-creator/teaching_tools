@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星際速度大賽｜康軒版六年級數學「速率」AI互動繪本</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b, #0f172a 60%, #020617);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+    /* 繪本翻頁動畫 */
+    .page-enter {
+      animation: pageFlipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pageFlipIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    /* 小速機器人懸浮動畫 */
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .bot-float {
+      animation: floatBot 2.8s ease-in-out infinite;
+    }
+    /* 魔法陣旋轉光環 */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      transform-origin: center;
+      animation: spinSlow 24s linear infinite;
+    }
+    .spin-reverse-slow {
+      transform-origin: center;
+      animation: spinSlow 32s linear infinite reverse;
+    }
+    /* 齒輪動畫 */
+    @keyframes gearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .gear-active {
+      animation: gearSpin 3s linear infinite;
+    }
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6366f1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-300 selection:text-slate-900 flex flex-col justify-between p-2 sm:p-4 md:p-6">
+
+  <!-- 頂部導覽列：書名與進度條 -->
+  <header class="max-w-6xl w-full mx-auto mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 text-white shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md shrink-0">
+        <!-- 小火箭徽章 SVG -->
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" fill="#fef08a"/>
+          <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" fill="#ffffff"/>
+          <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+          <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-500/80 text-indigo-100 border border-indigo-300/30">康軒版六上數學</span>
+          <span class="text-xs text-amber-300 font-semibold hidden sm:inline">AI 互動有聲繪本</span>
+        </div>
+        <h1 class="text-base sm:text-xl font-black tracking-wide text-white">星際速度大賽：揭開「速率」的秘密</h1>
+      </div>
+    </div>
+
+    <!-- 頁碼圓點指示器 -->
+    <div class="flex items-center gap-1.5 sm:gap-2" id="pageDots" aria-label="繪本頁碼導覽"></div>
+  </header>
+
+  <!-- 主繪本舞台卡片 -->
+  <main class="max-w-6xl w-full mx-auto flex-1 flex flex-col">
+    <div id="bookStage" class="bg-amber-50/95 backdrop-blur-xl rounded-3xl shadow-2xl border-4 border-amber-200/80 overflow-hidden flex flex-col justify-between min-h-[600px] lg:min-h-[640px] relative">
+      
+      <!-- 繪本頁面動態內容區 -->
+      <div id="pageContent" class="p-4 sm:p-6 md:p-8 flex-1 flex flex-col justify-between page-enter"></div>
+
+      <!-- 底部 AI 助教「小速機器人」互動欄 & 翻頁控制 -->
+      <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white px-4 py-3.5 sm:px-6 sm:py-4 border-t-4 border-amber-300 flex flex-col lg:flex-row items-center justify-between gap-4">
+        
+        <!-- 小速機器人 AI 助教區塊 -->
+        <div class="flex items-center gap-3 sm:gap-4 w-full lg:w-auto flex-1">
+          <div class="relative shrink-0 bot-float cursor-pointer" onclick="triggerBotHint()" title="點擊小速機器人獲得提示！">
+            <!-- 小速機器人 SVG -->
+            <svg class="w-14 h-14 sm:w-16 sm:h-16 drop-shadow-lg" viewBox="0 0 80 80">
+              <defs>
+                <linearGradient id="botBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+              </defs>
+              <!-- 天線 -->
+              <line x1="40" y1="8" x2="40" y2="18" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="40" cy="7" r="4.5" fill="#f59e0b"/>
+              <!-- 耳朵 -->
+              <rect x="10" y="32" width="8" height="16" rx="4" fill="#f59e0b"/>
+              <rect x="62" y="32" width="8" height="16" rx="4" fill="#f59e0b"/>
+              <!-- 頭部外框 -->
+              <rect x="16" y="18" width="48" height="42" rx="14" fill="url(#botBody)" stroke="#e0f2fe" stroke-width="2.5"/>
+              <!-- 螢幕臉部 -->
+              <rect x="22" y="25" width="36" height="24" rx="8" fill="#0f172a"/>
+              <!-- 眼睛 -->
+              <circle cx="32" cy="36" r="4" fill="#34d399"/>
+              <circle cx="48" cy="36" r="4" fill="#34d399"/>
+              <circle cx="33" cy="34.5" r="1.3" fill="#ffffff"/>
+              <circle cx="49" cy="34.5" r="1.3" fill="#ffffff"/>
+              <!-- 微笑嘴巴 -->
+              <path d="M35 43 Q40 47 45 43" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <!-- 領結/底座 -->
+              <path d="M28 63 L52 63 L48 72 L32 72 Z" fill="#fbbf24"/>
+            </svg>
+            <span class="absolute -top-1 -right-1 bg-emerald-500 text-[10px] font-black px-1.5 py-0.5 rounded-full border border-white shadow">AI助教</span>
+          </div>
+
+          <div class="bg-white/10 border border-white/20 rounded-2xl px-3.5 py-2.5 flex-1 relative">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-bold text-amber-300 flex items-center gap-1">
+                <span>🤖 小速機器人觀念點撥</span>
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="speakBotMessage()" class="text-xs bg-sky-500/30 hover:bg-sky-500/50 text-sky-200 px-2 py-0.5 rounded-lg border border-sky-400/30 transition flex items-center gap-1" title="朗讀語音">
+                  <span>🔊 朗讀</span>
+                </button>
+                <button onclick="triggerBotHint()" class="text-xs bg-amber-400/20 hover:bg-amber-400/40 text-amber-200 px-2 py-0.5 rounded-lg border border-amber-300/30 transition">
+                  <span>💡 換個提示</span>
+                </button>
+              </div>
+            </div>
+            <p id="botDialogue" class="text-xs sm:text-sm text-slate-100 leading-relaxed font-medium">
+              歡迎來到星際速度大賽！點擊畫面中的角色或按鈕，我們一起探索「速率」的秘密吧！
+            </p>
+          </div>
+        </div>
+
+        <!-- 翻頁按鈕區 -->
+        <div class="flex items-center justify-between sm:justify-end gap-3 w-full lg:w-auto shrink-0">
+          <button id="prevBtn" onclick="changePage(-1)" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-white border border-slate-500 transition flex items-center gap-1.5 shadow">
+            <span>◀</span>
+            <span>上一頁</span>
+          </button>
+          <span id="pageIndicatorText" class="text-sm font-black text-amber-300 px-2 min-w-[68px] text-center">1 / 6 頁</span>
+          <button id="nextBtn" onclick="changePage(1)" class="px-5 py-2.5 rounded-xl font-black text-sm bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 transition flex items-center gap-1.5 shadow-lg">
+            <span>下一頁</span>
+            <span>▶</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 繪本全域狀態與康軒版六年級數學「速率」教學資料庫
+    // =========================================================================
+    const TOTAL_PAGES = 6;
+    let currentPage = 1;
+    let hintIndex = 0;
+
+    // 每頁的小速機器人多段提示語庫
+    const pageHints = {
+      1: [
+        "點擊跑道上的「閃電獵豹」、「台灣高鐵」或「星際火箭」，聽聽他們的出發宣言！",
+        "想一想：獵豹跑100公尺只要5秒，高鐵1小時能跑300公里，怎麼公平比較誰比較快呢？",
+        "在數學裡，我們用「速率」來表示物體移動的快慢喔！翻到第2頁來做實驗吧！"
+      ],
+      2: [
+        "比較快慢有兩種公平的方法：第一種是「時間一樣，比誰跑得遠」；第二種是「距離一樣，比誰花的時間少」！",
+        "試試看切換上方的「固定時間（10秒）」與「固定距離（100公尺）」按鈕，再按「開始起跑」觀察吧！",
+        "發現了嗎？距離一樣時，時間越「短」的人反而越「快」喔，千萬別搞反囉！"
+      ],
+      3: [
+        "點擊魔法陣中的「距離」、「速率」或「時間」區塊，就像用手遮住它一樣，馬上就能看到計算公式！",
+        "「距離」在魔法陣的最上面，所以求速率或求時間時，都是用「距離」去「除以」另一個數！",
+        "記住口訣：距離在上方（最大哥），求上面用乘法（速率×時間），求下面用除法（距離÷時間 或 距離÷速率）！"
+      ],
+      4: [
+        "大魔王關卡來啦！1小時有60分鐘，所以「1分鐘跑的距離」一定比「1小時跑的距離」短很多，因此時速換分速要「除以 60」！",
+        "試著調整滑桿或輸入數字，觀察左邊「時速」與右邊「分速、秒速」的換算算式變化！",
+        "反過來說，秒速換成「分速」時，因為60秒能跑更遠，所以要「乘以 60」喔！"
+      ],
+      5: [
+        "應用題解題三步驟：1.圈出已知條件（距離、時間或速率） 2.套用三角魔法陣公式 3.檢查單位有沒有統一！",
+        "切換上方的三個經典題型標籤，親自算算看並輸入答案，讓小速機器人幫你批改！",
+        "第2題閃電與雷聲的題目中，光的傳播幾乎瞬間到達，所以聲音秒速 340 公尺 × 5 秒就是雲層的距離喔！"
+      ],
+      6: [
+        "終極闖關挑戰！特別注意第2題：兩個選手的單位不同（秒速 vs 分速），一定要先換算成相同單位再比較！",
+        "三題全部答對，就能解鎖專屬的「星際速率大師」榮譽證書，還能輸入你的名字喔！",
+        "加油！你已經具備國小六年級數學速率單元的完整實力了！"
+      ]
+    };
+
+    // 第2頁模擬器狀態
+    let p2Mode = 'fixedTime'; // 'fixedTime' | 'fixedDistance'
+    let p2AnimFrame = null;
+    let p2Running = false;
+
+    // 第3頁三角魔法陣狀態
+    let p3Selected = 'speed'; // 'speed' | 'distance' | 'time'
+
+    // 第4頁單位換算狀態
+    let p4BaseUnit = 'min'; // 'hour' | 'min' | 'sec'
+    let p4Value = 300; // 預設分速 300 公尺
+
+    // 第5頁應用題工廠狀態
+    let p5Tab = 0;
+    const p5Problems = [
+      {
+        badge: "題型一：求速率",
+        formula: "速率 ＝ 距離 ÷ 時間",
+        title: "台灣高鐵極速之旅",
+        story: "一列台灣高鐵從台北出發開往高雄，總行駛距離為 360 公里，一共花了 1.5 小時（90分鐘）。請問這列高鐵的平均「時速」是多少公里/時？",
+        svgType: "train",
+        distLabel: "360 公里",
+        timeLabel: "1.5 小時",
+        unit: "公里/時",
+        answer: 240,
+        steps: [
+          "已知距離 ＝ 360 公里，時間 ＝ 1.5 小時",
+          "套用公式：速率 ＝ 距離 ÷ 時間",
+          "算式：360 ÷ 1.5 ＝ 240（公里/時）"
+        ]
+      },
+      {
+        badge: "題型二：求距離",
+        formula: "距離 ＝ 速率 × 時間",
+        title: "閃電與雷聲的距離",
+        story: "夏夜裡天空突然閃過一道亮光，小宇在看到閃電後，過了 5 秒鐘才聽到轟隆隆的雷聲。已知聲音在空氣中的「秒速」約為 340 公尺，請問閃電發生的地點距離小宇多少公尺？",
+        svgType: "lightning",
+        distLabel: "？ 公尺",
+        timeLabel: "5 秒（秒速 340 公尺）",
+        unit: "公尺",
+        answer: 1700,
+        steps: [
+          "已知速率 ＝ 340 公尺/秒，時間 ＝ 5 秒",
+          "套用公式：距離 ＝ 速率 × 時間",
+          "算式：340 × 5 ＝ 1700（公尺）"
+        ]
+      },
+      {
+        badge: "題型三：求時間",
+        formula: "時間 ＝ 距離 ÷ 速率",
+        title: "星際森林健行步道",
+        story: "一條星際生態健行步道全長 1800 公尺，小妍以「分速 60 公尺」的穩定速度散步走完全程，請問小妍一共需要花費多少「分鐘」？",
+        svgType: "hiker",
+        distLabel: "1800 公尺",
+        timeLabel: "？ 分鐘（分速 60 公尺）",
+        unit: "分鐘",
+        answer: 30,
+        steps: [
+          "已知距離 ＝ 1800 公尺，速率 ＝ 60 公尺/分",
+          "套用公式：時間 ＝ 距離 ÷ 速率",
+          "算式：1800 ÷ 60 ＝ 30（分鐘）"
+        ]
+      }
+    ];
+    let p5UserInputs = ["", "", ""];
+    let p5Feedback = [null, null, null];
+
+    // 第6頁終極闖關狀態
+    const quizQuestions = [
+      {
+        q: "1. 下列關於「速率」的敘述，哪一個是正確的？",
+        options: [
+          "跑相同的距離時，花越多時間的人速率越快",
+          "在相同的時間內，移動距離越長的人速率越快",
+          "速率的計算公式是「時間 ÷ 距離」"
+        ],
+        correct: 1,
+        explain: "答對了！相同時間內跑得越遠，代表移動得越快；若距離相同，則花越少時間越快喔！"
+      },
+      {
+        q: "2. 【單位比較陷阱題】鴕鳥奔跑的「秒速」是 15 公尺，袋鼠奔跑的「分速」是 840 公尺，誰跑得比較快？",
+        options: [
+          "鴕鳥比較快（秒速 15 公尺 ＝ 分速 900 公尺）",
+          "袋鼠比較快（因為 840 比 15 大）",
+          "兩隻動物一樣快"
+        ],
+        correct: 0,
+        explain: "太厲害了！比較快慢一定要先統一單位：鴕鳥 1 秒跑 15 公尺，1 分鐘（60秒）可跑 15 × 60 ＝ 900 公尺，大於袋鼠的 840 公尺！"
+      },
+      {
+        q: "3. 太空巡邏艇的「時速」是 720 公里，換算成「分速」是多少公里？",
+        options: [
+          "43200 公里/分（720 × 60）",
+          "72 公里/分（720 ÷ 10）",
+          "12 公里/分（720 ÷ 60）"
+        ],
+        correct: 2,
+        explain: "完全正確！1 小時 ＝ 60 分鐘，1 分鐘飛的距離只有 1 小時的六十分之一，所以 720 ÷ 60 ＝ 12 公里/分！"
+      }
+    ];
+    let userQuizAnswers = [null, null, null];
+    let studentName = "星際小探險家";
+
+    // =========================================================================
+    // 初始化與導覽控制
+    // =========================================================================
+    function init() {
+      renderPageDots();
+      renderPage(1);
+    }
+
+    function renderPageDots() {
+      const container = document.getElementById('pageDots');
+      container.innerHTML = '';
+      const titles = ["封面故事", "快慢比較", "魔法陣公式", "單位變身術", "應用題工廠", "終極大師證書"];
+      for (let i = 1; i <= TOTAL_PAGES; i++) {
+        const btn = document.createElement('button');
+        btn.onclick = () => goToPage(i);
+        btn.title = `第 ${i} 頁：${titles[i - 1]}`;
+        const active = i === currentPage;
+        btn.className = active
+          ? "px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow transition-all scale-105"
+          : "w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white font-bold text-xs transition-all flex items-center justify-center";
+        btn.textContent = active ? `${i}. ${titles[i - 1]}` : i;
+        container.appendChild(btn);
+      }
+    }
+
+    function goToPage(pageNum) {
+      if (pageNum < 1 || pageNum > TOTAL_PAGES) return;
+      if (p2AnimFrame) {
+        cancelAnimationFrame(p2AnimFrame);
+        p2Running = false;
+      }
+      currentPage = pageNum;
+      hintIndex = 0;
+      renderPageDots();
+      renderPage(currentPage);
+    }
+
+    function changePage(delta) {
+      goToPage(currentPage + delta);
+    }
+
+    function setBotMessage(msg) {
+      const el = document.getElementById('botDialogue');
+      el.style.opacity = 0;
+      setTimeout(() => {
+        el.textContent = msg;
+        el.style.transition = 'opacity 0.25s ease';
+        el.style.opacity = 1;
+      }, 100);
+    }
+
+    function triggerBotHint() {
+      const hints = pageHints[currentPage];
+      hintIndex = (hintIndex + 1) % hints.length;
+      setBotMessage(hints[hintIndex]);
+    }
+
+    function speakBotMessage() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const text = document.getElementById('botDialogue').textContent;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = 1.05;
+        window.speechSynthesis.speak(utter);
+      } else {
+        setBotMessage("你的瀏覽器目前不支援語音朗讀，但小速機器人會一直用文字陪你學習喔！");
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById('prevBtn').disabled = currentPage === 1;
+      document.getElementById('nextBtn').disabled = currentPage === TOTAL_PAGES;
+      document.getElementById('pageIndicatorText').textContent = `${currentPage} / ${TOTAL_PAGES} 頁`;
+    }
+
+    function renderPage(page) {
+      updateNavButtons();
+      setBotMessage(pageHints[page][0]);
+      const container = document.getElementById('pageContent');
+      container.classList.remove('page-enter');
+      void container.offsetWidth; // 觸發重繪以重新播放動畫
+      container.classList.add('page-enter');
+
+      switch (page) {
+        case 1: container.innerHTML = buildPage1(); break;
+        case 2: container.innerHTML = buildPage2(); break;
+        case 3: container.innerHTML = buildPage3(); break;
+        case 4: container.innerHTML = buildPage4(); break;
+        case 5: container.innerHTML = buildPage5(); break;
+        case 6: container.innerHTML = buildPage6(); break;
+      }
+    }
+
+    // =========================================================================
+    // 第1頁：封面與故事引入——《星際速度大賽》
+    // =========================================================================
+    function buildPage1() {
+      return `
+        <div class="flex flex-col gap-5 h-full justify-between">
+          <!-- 標題橫幅 -->
+          <div class="text-center max-w-3xl mx-auto">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-700 font-black text-xs sm:text-sm mb-2 border border-indigo-200">
+              📖 第一章：故事序幕・誰才是宇宙最速傳說？
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              一年一度的<span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-orange-500">「星際速度大賽」</span>開跑啦！
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+              在銀河系中央的彩虹賽道上，三位來自不同領域的超級選手站上了起跑線！
+              <strong class="text-indigo-700">點擊下方的三位選手</strong>，聽聽他們的參賽宣言吧！
+            </p>
+          </div>
+
+          <!-- 精緻科幻賽道 SVG 舞台 -->
+          <div class="relative w-full rounded-2xl overflow-hidden border-2 border-indigo-200 shadow-inner bg-slate-900">
+            <svg viewBox="0 0 900 320" class="w-full h-auto block select-none">
+              <defs>
+                <linearGradient id="spaceSky" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0f172a"/>
+                  <stop offset="50%" stop-color="#1e1b4b"/>
+                  <stop offset="100%" stop-color="#312e81"/>
+                </linearGradient>
+                <linearGradient id="trackGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#334155"/>
+                  <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+                <linearGradient id="rocketGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f43f5e"/>
+                  <stop offset="100%" stop-color="#fb923c"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 宇宙背景與星星 -->
+              <rect width="900" height="320" fill="url(#spaceSky)"/>
+              <circle cx="80" cy="40" r="2.5" fill="#fef08a"/>
+              <circle cx="220" cy="25" r="2" fill="#ffffff"/>
+              <circle cx="430" cy="45" r="3" fill="#38bdf8"/>
+              <circle cx="670" cy="30" r="2.5" fill="#fef08a"/>
+              <circle cx="820" cy="55" r="2" fill="#ffffff"/>
+              <!-- 遠方星球 -->
+              <circle cx="780" cy="65" r="34" fill="#f59e0b" opacity="0.85"/>
+              <ellipse cx="780" cy="65" rx="58" ry="11" fill="none" stroke="#fde68a" stroke-width="4" transform="rotate(-18 780 65)"/>
+
+              <!-- 三條星際賽道 -->
+              <rect x="30" y="95" width="840" height="205" rx="16" fill="url(#trackGrad)" stroke="#6366f1" stroke-width="3"/>
+              <!-- 跑道分隔線 -->
+              <line x1="30" y1="163" x2="870" y2="163" stroke="#94a3b8" stroke-width="2" stroke-dasharray="14 10"/>
+              <line x1="30" y1="231" x2="870" y2="231" stroke="#94a3b8" stroke-width="2" stroke-dasharray="14 10"/>
+              <!-- 起跑線 START -->
+              <rect x="215" y="95" width="10" height="205" fill="#fbbf24"/>
+              <text x="220" y="86" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="900">起跑線 START</text>
+
+              <!-- 選手 1：閃電獵豹 (可點擊) -->
+              <g class="cursor-pointer transition-transform hover:scale-105" onclick="selectRacer('cheetah')">
+                <rect x="42" y="103" width="165" height="52" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+                <!-- 獵豹向量插畫 -->
+                <circle cx="76" cy="129" r="18" fill="#f59e0b"/>
+                <circle cx="66" cy="115" r="5" fill="#d97706"/>
+                <circle cx="86" cy="115" r="5" fill="#d97706"/>
+                <circle cx="71" cy="126" r="2.5" fill="#1e293b"/>
+                <circle cx="82" cy="126" r="2.5" fill="#1e293b"/>
+                <polygon points="76,130 73,134 79,134" fill="#1e293b"/>
+                <path d="M68 135 Q76 141 84 135" stroke="#1e293b" stroke-width="2" fill="none"/>
+                <text x="102" y="126" fill="#92400e" font-size="14" font-weight="900">閃電獵豹</text>
+                <text x="102" y="144" fill="#b45309" font-size="11" font-weight="700">👆 點我看宣言</text>
+                <!-- 速度線 -->
+                <path d="M240 129 L330 129" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8 6"/>
+              </g>
+
+              <!-- 選手 2：台灣高鐵列車 (可點擊) -->
+              <g class="cursor-pointer transition-transform hover:scale-105" onclick="selectRacer('hsr')">
+                <rect x="42" y="171" width="165" height="52" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/>
+                <!-- 高鐵流線車頭 SVG -->
+                <path d="M54 207 L96 207 L96 187 L76 187 Q58 187 54 207 Z" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+                <path d="M56 202 L96 202" stroke="#f97316" stroke-width="4"/>
+                <rect x="74" y="191" width="14" height="6" rx="2" fill="#0f172a"/>
+                <text x="102" y="194" fill="#9a3412" font-size="14" font-weight="900">台灣高鐵</text>
+                <text x="102" y="212" fill="#c2410c" font-size="11" font-weight="700">👆 點我看宣言</text>
+                <path d="M240 197 L430 197" stroke="#fb923c" stroke-width="3" stroke-dasharray="10 6"/>
+              </g>
+
+              <!-- 選手 3：星際火箭 (可點擊) -->
+              <g class="cursor-pointer transition-transform hover:scale-105" onclick="selectRacer('rocket')">
+                <rect x="42" y="239" width="165" height="52" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+                <!-- 火箭向量插畫 -->
+                <path d="M55 265 Q75 250 96 265 Q75 280 55 265 Z" fill="url(#rocketGrad)"/>
+                <circle cx="77" cy="265" r="5" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.5"/>
+                <polygon points="55,265 46,258 50,265 46,272" fill="#fde047"/>
+                <text x="102" y="262" fill="#3730a3" font-size="14" font-weight="900">星際火箭</text>
+                <text x="102" y="280" fill="#4338ca" font-size="11" font-weight="700">👆 點我看宣言</text>
+                <path d="M240 265 L560 265" stroke="#818cf8" stroke-width="3" stroke-dasharray="12 6"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 選手互動宣言卡片區 -->
+          <div id="racerSpeechBox" class="bg-white border-2 border-indigo-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">🏁</span>
+              <div>
+                <h3 id="racerTitle" class="font-black text-indigo-900 text-base sm:text-lg">點擊上方賽道中的任一位選手！</h3>
+                <p id="racerQuote" class="text-slate-600 text-sm sm:text-base mt-0.5">
+                  每位選手都有不同的移動方式與單位（秒、分鐘、小時），要怎麼比才公平呢？
+                </p>
+              </div>
+            </div>
+            <button onclick="changePage(1)" class="shrink-0 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow transition">
+              進入第 2 頁找答案 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectRacer(who) {
+      const titleEl = document.getElementById('racerTitle');
+      const quoteEl = document.getElementById('racerQuote');
+      if (who === 'cheetah') {
+        titleEl.textContent = "🐆 閃電獵豹：「我是陸地短跑之王！」";
+        quoteEl.textContent = "我全力衝刺時，10 秒鐘就能跑出 300 公尺！誰敢跟我比短跑？";
+        setBotMessage("獵豹說他「10秒跑300公尺」，換算下來 1 秒鐘就跑了 30 公尺呢！");
+      } else if (who === 'hsr') {
+        titleEl.textContent = "🚄 台灣高鐵：「我載著大家快速穿梭南北！」";
+        quoteEl.textContent = "我平穩行駛時，1 小時可以前進 300 公里！從台北到高雄一下子就到了！";
+        setBotMessage("高鐵 1 小時跑 300 公里，注意喔！高鐵用的是「小時」和「公里」，跟獵豹的「秒」和「公尺」不一樣！");
+      } else if (who === 'rocket') {
+        titleEl.textContent = "🚀 星際火箭：「我的目標是衝出大氣層！」";
+        quoteEl.textContent = "點火升空後，我每秒鐘可以飛行 8 公里！一眨眼就飛向宇宙深處！";
+        setBotMessage("哇！火箭 1 秒鐘就飛 8 公里（8000公尺）！要比較不同時間、不同距離的快慢，就必須學會「速率」！翻到下一頁吧！");
+      }
+    }
+
+    // =========================================================================
+    // 第2頁：快慢的比較基準（固定時間 vs 固定距離）
+    // =========================================================================
+    function buildPage2() {
+      const isFixedTime = p2Mode === 'fixedTime';
+      return `
+        <div class="flex flex-col gap-4 h-full justify-between">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-amber-200 pb-3">
+            <div>
+              <span class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">第二章：康軒版核心觀念・公平比較法</span>
+              <h2 class="text-xl sm:text-3xl font-black text-slate-900 mt-1">怎麼比較誰跑得比較快？</h2>
+            </div>
+            <!-- 切換比較模式按鈕 -->
+            <div class="flex bg-slate-200 p-1 rounded-xl self-start">
+              <button onclick="switchP2Mode('fixedTime')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition ${isFixedTime ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-white/60'}">
+                ⏱️ 方法一：固定時間（都跑10秒）
+              </button>
+              <button onclick="switchP2Mode('fixedDistance')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition ${!isFixedTime ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-white/60'}">
+                📏 方法二：固定距離（都跑100公尺）
+              </button>
+            </div>
+          </div>
+
+          <!-- 觀念說明卡片 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl border-2 transition ${isFixedTime ? 'bg-indigo-50 border-indigo-400 shadow-sm' : 'bg-white/70 border-slate-200 opacity-70'}">
+              <h3 class="font-black text-indigo-900 text-sm sm:text-base flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center">1</span>
+                時間相同時（例如都在 10 秒內）
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1">
+                比較移動的距離：跑得越<strong class="text-rose-600 text-base">遠</strong>，代表越<strong class="text-rose-600 text-base">快</strong>！
+              </p>
+            </div>
+            <div class="p-3.5 rounded-2xl border-2 transition ${!isFixedTime ? 'bg-emerald-50 border-emerald-400 shadow-sm' : 'bg-white/70 border-slate-200 opacity-70'}">
+              <h3 class="font-black text-emerald-900 text-sm sm:text-base flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">2</span>
+                距離相同時（例如都跑 100 公尺）
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1">
+                比較花費的時間：花越<strong class="text-emerald-700 text-base">少</strong>時間，代表越<strong class="text-emerald-700 text-base">快</strong>！
+              </p>
+            </div>
+          </div>
+
+          <!-- 互動賽跑模擬器 SVG 畫布 -->
+          <div class="bg-slate-900 rounded-2xl p-4 border-2 border-slate-700 shadow-inner">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-white">
+              <div class="text-xs sm:text-sm font-bold text-amber-300" id="p2StatusText">
+                ${isFixedTime ? '實驗設定：計時 10 秒鐘，看看藍狐狸和橘兔子誰跑得遠！' : '實驗設定：終點線在 100 公尺處，看看誰花的時間比較少！'}
+              </div>
+              <button onclick="startP2Race()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm shadow flex items-center gap-1.5">
+                <span>▶ 開始起跑模擬</span>
+              </button>
+            </div>
+
+            <svg viewBox="0 0 860 210" class="w-full h-auto block">
+              <!-- 草地跑道背景 -->
+              <rect x="10" y="10" width="840" height="190" rx="14" fill="#1e293b"/>
+              <!-- 刻度線 -->
+              <g stroke="#475569" stroke-width="1.5" stroke-dasharray="5 5">
+                <line x1="120" y1="20" x2="120" y2="190"/>
+                <line x1="290" y1="20" x2="290" y2="190"/>
+                <line x1="460" y1="20" x2="460" y2="190"/>
+                <line x1="630" y1="20" x2="630" y2="190"/>
+                <line x1="800" y1="20" x2="800" y2="190"/>
+              </g>
+              <text x="120" y="196" text-anchor="middle" fill="#94a3b8" font-size="11">0m</text>
+              <text x="290" y="196" text-anchor="middle" fill="#94a3b8" font-size="11">25m</text>
+              <text x="460" y="196" text-anchor="middle" fill="#94a3b8" font-size="11">50m</text>
+              <text x="630" y="196" text-anchor="middle" fill="#94a3b8" font-size="11">75m</text>
+              <text x="800" y="196" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">100m</text>
+
+              <!-- 跑道分隔 -->
+              <line x1="20" y1="102" x2="840" y2="102" stroke="#64748b" stroke-width="2"/>
+              ${!isFixedTime ? '<rect x="797" y="18" width="6" height="168" fill="#ef4444"/>' : ''}
+
+              <!-- 選手 A：藍狐狸 -->
+              <g id="runnerA" transform="translate(120, 56)">
+                <circle cx="0" cy="0" r="22" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+                <polygon points="-14,-14 -6,-28 0,-16" fill="#0284c7"/>
+                <polygon points="14,-14 6,-28 0,-16" fill="#0284c7"/>
+                <circle cx="-6" cy="-3" r="2.5" fill="#0f172a"/>
+                <circle cx="6" cy="-3" r="2.5" fill="#0f172a"/>
+                <text x="-75" y="4" fill="#e0f2fe" font-size="13" font-weight="bold">藍狐狸</text>
+              </g>
+              <text id="runnerAInfo" x="30" y="32" fill="#38bdf8" font-size="12" font-weight="bold">準備起跑</text>
+
+              <!-- 選手 B：橘兔子 -->
+              <g id="runnerB" transform="translate(120, 144)">
+                <circle cx="0" cy="0" r="22" fill="#fb923c" stroke="#ffffff" stroke-width="2.5"/>
+                <ellipse cx="-7" cy="-24" rx="4" ry="12" fill="#ea580c"/>
+                <ellipse cx="7" cy="-24" rx="4" ry="12" fill="#ea580c"/>
+                <circle cx="-6" cy="-3" r="2.5" fill="#0f172a"/>
+                <circle cx="6" cy="-3" r="2.5" fill="#0f172a"/>
+                <text x="-75" y="4" fill="#ffedd5" font-size="13" font-weight="bold">橘兔子</text>
+              </g>
+              <text id="runnerBInfo" x="30" y="122" fill="#fb923c" font-size="12" font-weight="bold">準備起跑</text>
+            </svg>
+          </div>
+
+          <!-- 實驗結論提示框 -->
+          <div id="p2Conclusion" class="bg-amber-100/90 border border-amber-300 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-amber-950 font-bold flex items-center gap-2">
+            <span>💡</span>
+            <span>點擊右上角「開始起跑模擬」，觀察兩隻動物的比賽結果！</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchP2Mode(mode) {
+      if (p2AnimFrame) cancelAnimationFrame(p2AnimFrame);
+      p2Running = false;
+      p2Mode = mode;
+      renderPage(2);
+    }
+
+    function startP2Race() {
+      if (p2Running) return;
+      p2Running = true;
+      const startX = 120;
+      const maxTrackPx = 680; // 120 -> 800 對應 100m (6.8px / m)
+      const startTime = performance.now();
+      const duration = 2600; // 動畫播放 2.6 秒代表模擬過程
+
+      const runnerA = document.getElementById('runnerA');
+      const runnerB = document.getElementById('runnerB');
+      const infoA = document.getElementById('runnerAInfo');
+      const infoB = document.getElementById('runnerBInfo');
+      const conclusion = document.getElementById('p2Conclusion');
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        if (p2Mode === 'fixedTime') {
+          // 固定 10 秒：藍狐狸跑 80 公尺，橘兔子跑 65 公尺
+          const sec = (progress * 10).toFixed(1);
+          const distA = progress * 80;
+          const distB = progress * 65;
+          runnerA.setAttribute('transform', `translate(${startX + distA * 6.8}, 56)`);
+          runnerB.setAttribute('transform', `translate(${startX + distB * 6.8}, 144)`);
+          infoA.textContent = `時間：${sec} 秒 ｜ 距離：${distA.toFixed(1)} 公尺`;
+          infoB.textContent = `時間：${sec} 秒 ｜ 距離：${distB.toFixed(1)} 公尺`;
+
+          if (progress >= 1) {
+            p2Running = false;
+            conclusion.innerHTML = `<span>🏆</span><span>結論（固定時間 10 秒）：藍狐狸跑了 <strong>80 公尺</strong>，橘兔子跑了 <strong>65 公尺</strong>。因為 80 ＞ 65，所以<strong>藍狐狸比較快</strong>！</span>`;
+            setBotMessage("看清楚了嗎？同樣都是 10 秒鐘，藍狐狸跑得比較遠（80公尺），所以藍狐狸比較快！");
+            return;
+          }
+        } else {
+          // 固定 100 公尺：藍狐狸花 12 秒，橘兔子花 10 秒（橘兔子勝！）
+          const simTime = progress * 12;
+          const distA = Math.min((simTime / 12) * 100, 100);
+          const distB = Math.min((simTime / 10) * 100, 100);
+          const timeA = Math.min(simTime, 12).toFixed(1);
+          const timeB = Math.min(simTime, 10).toFixed(1);
+
+          runnerA.setAttribute('transform', `translate(${startX + distA * 6.8}, 56)`);
+          runnerB.setAttribute('transform', `translate(${startX + distB * 6.8}, 144)`);
+          infoA.textContent = `距離：${distA.toFixed(0)} 公尺 ｜ 花費時間：${timeA} 秒`;
+          infoB.textContent = `距離：${distB.toFixed(0)} 公尺 ｜ 花費時間：${timeB} 秒`;
+
+          if (progress >= 1) {
+            p2Running = false;
+            conclusion.innerHTML = `<span>🏆</span><span>結論（固定距離 100 公尺）：橘兔子只花 <strong>10 秒</strong>就到終點，藍狐狸花了 <strong>12 秒</strong>。因為 10 ＜ 12，所以<strong>橘兔子比較快</strong>！</span>`;
+            setBotMessage("這次距離一樣都是 100 公尺，橘兔子只花 10 秒就衝線了！花越少時間的人越快喔！");
+            return;
+          }
+        }
+        p2AnimFrame = requestAnimationFrame(step);
+      }
+      p2AnimFrame = requestAnimationFrame(step);
+    }
+
+    // =========================================================================
+    // 第3頁：速率的定義與核心公式魔法陣（速率 ＝ 距離 ÷ 時間）
+    // =========================================================================
+    function buildPage3() {
+      const formulaDetails = {
+        speed: {
+          title: "要求「速率」時（遮住左下角的速率）",
+          eq: "速率 ＝ 距離 ÷ 時間",
+          desc: "把「距離」放在上方，除以「時間」，就能算出平均每 1 秒、每 1 分鐘或每 1 小時移動的距離！",
+          example: "例：跑 200 公尺花了 20 秒 ➔ 速率 ＝ 200 ÷ 20 ＝ 10（公尺/秒）"
+        },
+        distance: {
+          title: "要求「距離」時（遮住最上方的距離）",
+          eq: "距離 ＝ 速率 × 時間",
+          desc: "速率與時間都在下方左右兩側，把它們「相乘」，就能算出總共移動了多遠！",
+          example: "例：時速 60 公里開了 3 小時 ➔ 距離 ＝ 60 × 3 ＝ 180（公里）"
+        },
+        time: {
+          title: "要求「時間」時（遮住右下角的時間）",
+          eq: "時間 ＝ 距離 ÷ 速率",
+          desc: "用總「距離」除以「速率」，就能算出需要花費多少時間才能到達！",
+          example: "例：步道長 600 公尺，分速 50 公尺 ➔ 時間 ＝ 600 ÷ 50 ＝ 12（分鐘）"
+        }
+      };
+      const cur = formulaDetails[p3Selected];
+
+      return `
+        <div class="flex flex-col gap-4 h-full justify-between">
+          <div>
+            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200">第三章：速率三角魔法陣・核心公式結構</span>
+            <h2 class="text-xl sm:text-3xl font-black text-slate-900 mt-1">
+              什麼是「速率」？點擊魔法陣解鎖三大公式！
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              如果時間和距離都不同，我們就統一算出<strong>「平均 1 單位時間（1秒、1分或1小時）移動的距離」</strong>，這就叫做<strong class="text-indigo-700">速率</strong>！
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center my-auto">
+            <!-- 左側：互動速率三角魔法陣 SVG (佔 6 欄) -->
+            <div class="lg:col-span-6 bg-slate-950 rounded-3xl p-4 border-2 border-indigo-400/50 shadow-xl flex flex-col items-center">
+              <p class="text-xs font-bold text-amber-300 mb-1">✨ 點擊魔法陣任一區域（距離 / 速率 / 時間）試試看！</p>
+              <svg viewBox="0 0 380 310" class="w-full max-w-[360px] h-auto select-none">
+                <defs>
+                  <radialGradient id="magicGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <!-- 背景光暈與旋轉符文環 -->
+                <circle cx="190" cy="160" r="142" fill="url(#magicGlow)"/>
+                <circle cx="190" cy="160" r="134" fill="none" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="8 6" class="spin-slow"/>
+                <circle cx="190" cy="160" r="122" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 9" class="spin-reverse-slow"/>
+
+                <!-- 大三角形外框 -->
+                <polygon points="190,26 42,272 338,272" fill="#1e1b4b" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round"/>
+
+                <!-- 上半部區塊：距離 (點擊選取) -->
+                <g class="cursor-pointer transition-opacity" onclick="selectMagicPart('distance')">
+                  <polygon points="190,32 114,158 266,158" fill="${p3Selected === 'distance' ? '#f59e0b' : '#312e81'}" stroke="#fde68a" stroke-width="2"/>
+                  <text x="190" y="108" text-anchor="middle" fill="${p3Selected === 'distance' ? '#0f172a' : '#fef08a'}" font-size="26" font-weight="900">距離</text>
+                  <text x="190" y="134" text-anchor="middle" fill="${p3Selected === 'distance' ? '#451a03' : '#c7d2fe'}" font-size="12" font-weight="700">（總路程長度）</text>
+                </g>
+
+                <!-- 橫向除法線 (÷) -->
+                <line x1="95" y1="160" x2="285" y2="160" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="82" cy="160" r="14" fill="#0284c7"/>
+                <text x="82" y="166" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">÷</text>
+                <circle cx="298" cy="160" r="14" fill="#0284c7"/>
+                <text x="298" y="166" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">÷</text>
+
+                <!-- 左下區塊：速率 (點擊選取) -->
+                <g class="cursor-pointer" onclick="selectMagicPart('speed')">
+                  <polygon points="112,163 48,268 188,268 188,163" fill="${p3Selected === 'speed' ? '#10b981' : '#1e293b'}" stroke="#6ee7b7" stroke-width="2"/>
+                  <text x="124" y="222" text-anchor="middle" fill="${p3Selected === 'speed' ? '#022c22' : '#6ee7b7'}" font-size="24" font-weight="900">速率</text>
+                  <text x="122" y="246" text-anchor="middle" fill="${p3Selected === 'speed' ? '#064e3b' : '#94a3b8'}" font-size="11" font-weight="700">（快慢程度）</text>
+                </g>
+
+                <!-- 右下區塊：時間 (點擊選取) -->
+                <g class="cursor-pointer" onclick="selectMagicPart('time')">
+                  <polygon points="192,163 192,268 332,268 268,163" fill="${p3Selected === 'time' ? '#ec4899' : '#1e293b'}" stroke="#f9a8d4" stroke-width="2"/>
+                  <text x="256" y="222" text-anchor="middle" fill="${p3Selected === 'time' ? '#500724' : '#f472b6'}" font-size="24" font-weight="900">時間</text>
+                  <text x="258" y="246" text-anchor="middle" fill="${p3Selected === 'time' ? '#831843' : '#94a3b8'}" font-size="11" font-weight="700">（花費多久）</text>
+                </g>
+
+                <!-- 底部中間乘法符號 (×) -->
+                <circle cx="190" cy="218" r="15" fill="#f43f5e" stroke="#ffffff" stroke-width="2"/>
+                <text x="190" y="225" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">×</text>
+              </svg>
+            </div>
+
+            <!-- 右側：動態公式解析與常用單位表 (佔 6 欄) -->
+            <div class="lg:col-span-6 flex flex-col gap-3.5">
+              <!-- 公式顯示卡 -->
+              <div class="bg-white border-2 border-indigo-300 rounded-2xl p-4 shadow-md">
+                <div class="text-xs font-bold text-indigo-600">${cur.title}</div>
+                <div class="my-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-xl sm:text-2xl text-center tracking-wider shadow">
+                  ${cur.eq}
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${cur.desc}</p>
+                <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-900">
+                  📝 ${cur.example}
+                </div>
+              </div>
+
+              <!-- 康軒版三大常用速率單位介紹 -->
+              <div class="bg-slate-100 border border-slate-300 rounded-2xl p-3.5">
+                <h4 class="font-black text-slate-800 text-xs sm:text-sm mb-2">📌 康軒版三大常見速率單位表示法：</h4>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="bg-white p-2 rounded-xl border border-slate-200">
+                    <div class="text-xs font-black text-rose-600">秒速</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">每 1 秒的距離</div>
+                    <div class="text-xs font-bold text-slate-800 mt-1">公尺/秒</div>
+                  </div>
+                  <div class="bg-white p-2 rounded-xl border border-slate-200">
+                    <div class="text-xs font-black text-amber-600">分速</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">每 1 分鐘的距離</div>
+                    <div class="text-xs font-bold text-slate-800 mt-1">公尺/分</div>
+                  </div>
+                  <div class="bg-white p-2 rounded-xl border border-slate-200">
+                    <div class="text-xs font-black text-indigo-600">時速</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">每 1 小時的距離</div>
+                    <div class="text-xs font-bold text-slate-800 mt-1">公里/時</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMagicPart(part) {
+      p3Selected = part;
+      renderPage(3);
+      if (part === 'speed') setBotMessage("遮住「速率」，剩下上面的「距離」除以「時間」，這就是速率的基本定義公式！");
+      if (part === 'distance') setBotMessage("遮住最上面的「距離」，下面「速率」和「時間」並排在一起，所以要用乘法：速率 × 時間！");
+      if (part === 'time') setBotMessage("遮住「時間」，剩下上面的「距離」除以「速率」，就能算出要花多少時間囉！");
+    }
+
+    // =========================================================================
+    // 第4頁：單位換算大挑戰（秒速、分速、時速的變身術）
+    // =========================================================================
+    function buildPage4() {
+      // 根據基準單位計算出三種速率
+      let perSec = 0, perMin = 0, perHour = 0;
+      if (p4BaseUnit === 'sec') {
+        perSec = p4Value;
+        perMin = p4Value * 60;
+        perHour = p4Value * 3600;
+      } else if (p4BaseUnit === 'min') {
+        perMin = p4Value;
+        perSec = +(p4Value / 60).toFixed(2);
+        perHour = p4Value * 60;
+      } else {
+        perHour = p4Value;
+        perMin = +(p4Value / 60).toFixed(2);
+        perSec = +(p4Value / 3600).toFixed(2);
+      }
+      const perHourKm = +(perHour / 1000).toFixed(3);
+
+      return `
+        <div class="flex flex-col gap-4 h-full justify-between">
+          <div>
+            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200">第四章：魔王易錯點突破・單位變身齒輪</span>
+            <h2 class="text-xl sm:text-3xl font-black text-slate-900 mt-1">
+              時速、分速、秒速怎麼換算？乘 60 還是除 60？
+            </h2>
+          </div>
+
+          <!-- 核心觀念視覺齒輪圖解 SVG -->
+          <div class="bg-slate-900 rounded-2xl p-3.5 sm:p-4 border-2 border-indigo-400/50 text-white">
+            <svg viewBox="0 0 860 150" class="w-full h-auto block">
+              <!-- 時速方塊 -->
+              <rect x="25" y="25" width="210" height="100" rx="16" fill="#312e81" stroke="#818cf8" stroke-width="2.5"/>
+              <text x="130" y="55" text-anchor="middle" fill="#c7d2fe" font-size="14" font-weight="bold">時速（1小時跑的距離）</text>
+              <text x="130" y="88" text-anchor="middle" fill="#fbbf24" font-size="22" font-weight="900">${perHour} 公尺/時</text>
+              <text x="130" y="112" text-anchor="middle" fill="#93c5fd" font-size="12">（＝ ${perHourKm} 公里/時）</text>
+
+              <!-- 時速 <-> 分速 轉換箭頭 -->
+              <path d="M245 55 L315 55" stroke="#34d399" stroke-width="4" marker-end="url(#arrow)"/>
+              <rect x="242" y="26" width="76" height="22" rx="6" fill="#065f46"/>
+              <text x="280" y="41" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">÷ 60</text>
+
+              <path d="M315 95 L245 95" stroke="#fb7185" stroke-width="4"/>
+              <rect x="242" y="102" width="76" height="22" rx="6" fill="#881337"/>
+              <text x="280" y="117" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="900">× 60</text>
+
+              <!-- 分速方塊 -->
+              <rect x="325" y="25" width="210" height="100" rx="16" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="430" y="55" text-anchor="middle" fill="#bae6fd" font-size="14" font-weight="bold">分速（1分鐘跑的距離）</text>
+              <text x="430" y="88" text-anchor="middle" fill="#38bdf8" font-size="22" font-weight="900">${perMin} 公尺/分</text>
+              <text x="430" y="112" text-anchor="middle" fill="#7dd3fc" font-size="12">1 小時 ＝ 60 分鐘</text>
+
+              <!-- 分速 <-> 秒速 轉換箭頭 -->
+              <path d="M545 55 L615 55" stroke="#34d399" stroke-width="4"/>
+              <rect x="542" y="26" width="76" height="22" rx="6" fill="#065f46"/>
+              <text x="580" y="41" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">÷ 60</text>
+
+              <path d="M615 95 L545 95" stroke="#fb7185" stroke-width="4"/>
+              <rect x="542" y="102" width="76" height="22" rx="6" fill="#881337"/>
+              <text x="580" y="117" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="900">× 60</text>
+
+              <!-- 秒速方塊 -->
+              <rect x="625" y="25" width="210" height="100" rx="16" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/>
+              <text x="730" y="55" text-anchor="middle" fill="#a7f3d0" font-size="14" font-weight="bold">秒速（1秒鐘跑的距離）</text>
+              <text x="730" y="88" text-anchor="middle" fill="#34d399" font-size="22" font-weight="900">${perSec} 公尺/秒</text>
+              <text x="730" y="112" text-anchor="middle" fill="#6ee7b7" font-size="12">1 分鐘 ＝ 60 秒</text>
+            </svg>
+          </div>
+
+          <!-- 互動數值實驗室與易錯點提醒 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div class="lg:col-span-7 bg-white border-2 border-indigo-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-black text-indigo-950 text-sm sm:text-base">🎛️ 互動單位轉換實驗器：</span>
+                <div class="flex gap-1.5">
+                  <button onclick="setP4Preset('hour', 36000)" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold">例1：時速 36000m</button>
+                  <button onclick="setP4Preset('min', 300)" class="text-xs px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold">例2：分速 300m</button>
+                  <button onclick="setP4Preset('sec', 15)" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold">例3：秒速 15m</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="text-xs sm:text-sm font-bold text-slate-700">設定基準單位：</label>
+                <select onchange="changeP4Unit(this.value)" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-sm bg-white">
+                  <option value="hour" ${p4BaseUnit === 'hour' ? 'selected' : ''}>時速（公尺/時）</option>
+                  <option value="min" ${p4BaseUnit === 'min' ? 'selected' : ''}>分速（公尺/分）</option>
+                  <option value="sec" ${p4BaseUnit === 'sec' ? 'selected' : ''}>秒速（公尺/秒）</option>
+                </select>
+                <input type="number" min="1" max="100000" value="${p4Value}" oninput="changeP4Val(this.value)" class="w-32 px-3 py-1.5 rounded-lg border-2 border-indigo-400 font-black text-indigo-900 text-base"/>
+                <span class="text-xs font-bold text-slate-500">公尺</span>
+              </div>
+
+              <div class="text-xs sm:text-sm text-slate-700 bg-indigo-50/70 p-3 rounded-xl border border-indigo-100">
+                <strong>📊 即時算式拆解：</strong>
+                ${p4BaseUnit === 'min'
+                  ? `分速 <b>${p4Value}</b> 公尺/分 ➔ 變成秒速（1秒跑更短）：<b>${p4Value} ÷ 60 ＝ ${perSec}</b> 公尺/秒；變成分速轉時速（1小時跑更遠）：<b>${p4Value} × 60 ＝ ${perHour}</b> 公尺/時（＝ <b>${perHourKm}</b> 公里/時）。`
+                  : p4BaseUnit === 'hour'
+                  ? `時速 <b>${p4Value}</b> 公尺/時 ➔ 變成分速（1分鐘跑更短）：<b>${p4Value} ÷ 60 ＝ ${perMin}</b> 公尺/分；再除以 60 變成秒速：<b>${perMin} ÷ 60 ＝ ${perSec}</b> 公尺/秒。`
+                  : `秒速 <b>${p4Value}</b> 公尺/秒 ➔ 變成分速（60秒跑更遠）：<b>${p4Value} × 60 ＝ ${perMin}</b> 公尺/分；再乘以 60 變成時速：<b>${perMin} × 60 ＝ ${perHour}</b> 公尺/時。`
+                }
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-amber-100 border-2 border-amber-300 rounded-2xl p-4 flex flex-col justify-center gap-2">
+              <div class="font-black text-amber-950 text-sm sm:text-base flex items-center gap-1.5">
+                <span>🧠</span>
+                <span>為什麼「時速換分速」是除以 60？</span>
+              </div>
+              <p class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                很多同學看到「1小時＝60分鐘」就反射動作乘以 60，這就掉進陷阱啦！
+              </p>
+              <p class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                想像一下：火車 1 小時可以開 60 公里，那<strong>只有 1 分鐘的時間，火車怎麼可能開 3600 公里呢？</strong>時間變短了，能跑的距離當然也變少，所以要<strong>除以 60</strong>！
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setP4Preset(unit, val) {
+      p4BaseUnit = unit;
+      p4Value = val;
+      renderPage(4);
+    }
+    function changeP4Unit(unit) {
+      p4BaseUnit = unit;
+      renderPage(4);
+    }
+    function changeP4Val(val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0) {
+        p4Value = num;
+        renderPage(4);
+      }
+    }
+
+    // =========================================================================
+    // 第5頁：速率三兄弟實戰演練（應用題互動工廠）
+    // =========================================================================
+    function buildPage5() {
+      const prob = p5Problems[p5Tab];
+      const fb = p5Feedback[p5Tab];
+
+      return `
+        <div class="flex flex-col gap-4 h-full justify-between">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-amber-200 pb-3">
+            <div>
+              <span class="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">第五章：應用題互動工廠・實戰演練</span>
+              <h2 class="text-xl sm:text-3xl font-black text-slate-900 mt-1">速率三兄弟：求速率、求距離、求時間</h2>
+            </div>
+            <!-- 題型切換標籤 -->
+            <div class="flex flex-wrap gap-1.5">
+              ${p5Problems.map((p, idx) => `
+                <button onclick="switchP5Tab(${idx})" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-black transition ${p5Tab === idx ? 'bg-indigo-600 text-white shadow-md scale-105' : 'bg-white text-slate-700 border border-slate-300 hover:bg-indigo-50'}">
+                  ${p.badge}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 情境題目與動態 SVG 路徑圖解 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-7 bg-white border-2 border-indigo-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-black text-xs sm:text-sm">${prob.title}</span>
+                <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 font-black text-xs sm:text-sm">公式：${prob.formula}</span>
+              </div>
+              <p class="text-slate-800 text-sm sm:text-base leading-relaxed font-medium bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                ${prob.story}
+              </p>
+
+              <!-- 路徑線段圖 SVG -->
+              <svg viewBox="0 0 540 95" class="w-full h-auto bg-slate-900 rounded-xl p-2">
+                <line x1="50" y1="55" x2="490" y2="55" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="50" cy="55" r="8" fill="#fbbf24"/>
+                <circle cx="490" cy="55" r="8" fill="#f43f5e"/>
+                <text x="50" y="82" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">起點</text>
+                <text x="490" y="82" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="bold">終點</text>
+                <!-- 距離標示 -->
+                <path d="M50 38 Q270 12 490 38" fill="none" stroke="#a7f3d0" stroke-width="2" stroke-dasharray="5 4"/>
+                <rect x="195" y="10" width="150" height="22" rx="6" fill="#065f46"/>
+                <text x="270" y="25" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">距離：${prob.distLabel}</text>
+                <!-- 時間/速率標示 -->
+                <text x="270" y="80" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="bold">時間條件：${prob.timeLabel}</text>
+              </svg>
+            </div>
+
+            <!-- 右側：學生作答區與步驟拆解 -->
+            <div class="lg:col-span-5 bg-indigo-50/90 border-2 border-indigo-300 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 h-full">
+              <div>
+                <h3 class="font-black text-indigo-950 text-base mb-2">✍️ 換你算算看！</h3>
+                <div class="flex items-center gap-2">
+                  <input id="p5AnswerInput" type="number" step="any" value="${p5UserInputs[p5Tab]}" placeholder="輸入數字答案" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-400 font-black text-lg text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+                  <span class="font-black text-indigo-900 text-sm shrink-0">${prob.unit}</span>
+                </div>
+                <button onclick="checkP5Answer()" class="w-full mt-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-sm shadow-md transition">
+                  ✅ 送出答案並檢查
+                </button>
+              </div>
+
+              <!-- 批改回饋與步驟拆解 -->
+              ${fb !== null ? `
+                <div class="p-3.5 rounded-xl border-2 ${fb ? 'bg-emerald-100 border-emerald-400 text-emerald-950' : 'bg-rose-100 border-rose-400 text-rose-950'}">
+                  <div class="font-black text-sm mb-1.5">
+                    ${fb ? '🎉 太棒了！完全答對！' : '🤔 再想一想喔！看看下方的解題步驟：'}
+                  </div>
+                  <ul class="text-xs space-y-1 font-bold">
+                    ${prob.steps.map(s => `<li>• ${s}</li>`).join('')}
+                  </ul>
+                </div>
+              ` : `
+                <div class="p-3 rounded-xl bg-white/80 border border-indigo-200 text-xs text-slate-600">
+                  💡 提示：先看看題目要求的是「速率」、「距離」還是「時間」，再回想第 3 頁的三角魔法陣公式！
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchP5Tab(idx) {
+      p5Tab = idx;
+      renderPage(5);
+    }
+
+    function checkP5Answer() {
+      const inputEl = document.getElementById('p5AnswerInput');
+      const val = parseFloat(inputEl.value);
+      p5UserInputs[p5Tab] = inputEl.value;
+      const prob = p5Problems[p5Tab];
+      if (!isNaN(val) && Math.abs(val - prob.answer) < 0.01) {
+        p5Feedback[p5Tab] = true;
+        setBotMessage(`太神啦！你成功算出答案是 ${prob.answer} ${prob.unit}！試著切換上面其他兩個題型繼續挑戰吧！`);
+      } else {
+        p5Feedback[p5Tab] = false;
+        setBotMessage(`差一點點！沒關係，小速機器人已經幫你把解題算式列出來了，對照看看哪裡算錯囉！`);
+      }
+      renderPage(5);
+    }
+
+    // =========================================================================
+    // 第6頁：終極知識闖關＆「星際速率大師」證書
+    // =========================================================================
+    function buildPage6() {
+      const allCorrect = quizQuestions.every((q, i) => userQuizAnswers[i] === q.correct);
+
+      return `
+        <div class="flex flex-col gap-4 h-full justify-between">
+          <div>
+            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-200 text-amber-950">第六章：終極知識闖關・榮譽認證</span>
+            <h2 class="text-xl sm:text-3xl font-black text-slate-900 mt-1">
+              完成 3 題星際挑戰，領取「星際速率大師」證書！
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- 左側：3題素養測驗題 (佔 7 欄) -->
+            <div class="lg:col-span-7 flex flex-col gap-3">
+              ${quizQuestions.map((item, qIdx) => {
+                const chosen = userQuizAnswers[qIdx];
+                return `
+                  <div class="bg-white border-2 ${chosen === item.correct ? 'border-emerald-400' : 'border-slate-200'} rounded-2xl p-3.5 shadow-sm">
+                    <div class="font-black text-slate-900 text-xs sm:text-sm mb-2">${item.q}</div>
+                    <div class="grid grid-cols-1 gap-1.5">
+                      ${item.options.map((opt, oIdx) => {
+                        let btnStyle = "bg-slate-50 hover:bg-indigo-50 border-slate-200 text-slate-800";
+                        if (chosen === oIdx) {
+                          btnStyle = oIdx === item.correct
+                            ? "bg-emerald-500 border-emerald-600 text-white font-black"
+                            : "bg-rose-500 border-rose-600 text-white font-black";
+                        }
+                        return `
+                          <button onclick="answerQuiz(${qIdx}, ${oIdx})" class="text-left px-3 py-2 rounded-xl border text-xs sm:text-sm transition ${btnStyle}">
+                            ${opt}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                    ${chosen !== null ? `
+                      <div class="mt-2 text-xs font-bold px-2.5 py-1.5 rounded-lg ${chosen === item.correct ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}">
+                        ${chosen === item.correct ? '✅ ' + item.explain : '❌ 再想想看！注意題目中的單位與快慢定義喔！'}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 右側：動態 SVG 榮譽證書生成器 (佔 5 欄) -->
+            <div class="lg:col-span-5 flex flex-col gap-3">
+              ${allCorrect ? `
+                <div class="bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200 border-4 border-amber-400 rounded-3xl p-4 shadow-xl text-center relative overflow-hidden">
+                  <div class="mb-2 flex items-center justify-center gap-2">
+                    <label class="text-xs font-black text-amber-900">輸入你的大名：</label>
+                    <input type="text" value="${studentName}" oninput="updateCertName(this.value)" maxlength="12" class="px-2.5 py-1 rounded-lg border-2 border-amber-500 bg-white text-slate-900 font-black text-sm w-36 text-center"/>
+                  </div>
+
+                  <!-- 榮譽證書精緻 SVG -->
+                  <svg viewBox="0 0 400 310" class="w-full h-auto rounded-2xl shadow-md border-2 border-amber-500 bg-slate-900">
+                    <defs>
+                      <linearGradient id="certGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fde047"/>
+                        <stop offset="50%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#d97706"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="8" y="8" width="384" height="294" rx="16" fill="#0f172a" stroke="url(#certGold)" stroke-width="4"/>
+                    <rect x="16" y="16" width="368" height="278" rx="12" fill="none" stroke="#fde047" stroke-width="1" stroke-dasharray="6 4"/>
+
+                    <!-- 獎章徽章 SVG -->
+                    <circle cx="200" cy="68" r="34" fill="url(#certGold)" stroke="#ffffff" stroke-width="2.5"/>
+                    <polygon points="200,44 207,59 224,61 211,72 215,89 200,80 185,89 189,72 176,61 193,59" fill="#ffffff"/>
+
+                    <text x="200" y="126" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900">星際速率大師證書</text>
+                    <text x="200" y="148" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="bold">康軒版國小六年級數學・速率單元全數通關</text>
+
+                    <text x="200" y="185" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="900">${studentName || '星際小探險家'}</text>
+                    <line x1="90" y1="194" x2="310" y2="194" stroke="#fbbf24" stroke-width="2"/>
+
+                    <text x="200" y="220" text-anchor="middle" fill="#e2e8f0" font-size="12">精通「速率 ＝ 距離 ÷ 時間」三角魔法陣</text>
+                    <text x="200" y="238" text-anchor="middle" fill="#e2e8f0" font-size="12">並成功破解秒速、分速與時速單位變身挑戰！</text>
+
+                    <text x="200" y="274" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">🤖 AI 學習助教：小速機器人 認證頒發</text>
+                  </svg>
+                </div>
+              ` : `
+                <div class="bg-slate-900 border-2 border-indigo-400/50 rounded-3xl p-6 text-center text-white flex flex-col items-center justify-center min-h-[300px] gap-3">
+                  <div class="w-20 h-20 rounded-full bg-indigo-500/20 border-2 border-dashed border-indigo-400 flex items-center justify-center text-4xl">
+                    🔒
+                  </div>
+                  <h3 class="font-black text-lg text-amber-300">「星際速率大師」證書尚未解鎖</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    請先在左側完成全部 <strong>3 題</strong>挑戰，全部答對後，專屬的金色獎章證書就會立刻在這裡出現喔！
+                  </p>
+                  <div class="text-xs font-bold px-3 py-1.5 rounded-full bg-white/10 text-sky-300">
+                    目前進度：已答對 ${quizQuestions.filter((q, i) => userQuizAnswers[i] === q.correct).length} / 3 題
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userQuizAnswers[qIdx] = oIdx;
+      const allCorrect = quizQuestions.every((q, i) => userQuizAnswers[i] === q.correct);
+      if (allCorrect) {
+        setBotMessage("哇啊啊！恭喜你三題全部答對！快在右邊輸入你的名字，領取專屬的「星際速率大師」榮譽證書吧！");
+      } else if (oIdx === quizQuestions[qIdx].correct) {
+        setBotMessage(quizQuestions[qIdx].explain);
+      } else {
+        setBotMessage("哎呀，差一點點！看看題目提示，重新選一個答案試試看！");
+      }
+      renderPage(6);
+    }
+
+    function updateCertName(val) {
+      studentName = val;
+      renderPage(6);
+    }
+
+    // 啟動繪本
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
