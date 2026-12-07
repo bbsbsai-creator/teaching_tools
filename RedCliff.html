@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>火燒連環船——赤壁之戰 AI 互動有聲繪本</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --paper-bg: #fdf6e7;
+      --paper-card: #fffdf8;
+      --ink-primary: #2b2118;
+      --ink-secondary: #5c4b3b;
+      --gold-accent: #d97706;
+      --wei-blue: #1d4ed8;
+      --shu-green: #15803d;
+      --wu-red: #b91c1c;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f3e5c8;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(217, 119, 6, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(185, 28, 28, 0.08) 0%, transparent 45%);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 繪本書頁質感與陰影 */
+    .storybook-frame {
+      background: linear-gradient(135deg, #fffdf9 0%, #fcf4e3 100%);
+      box-shadow:
+        0 20px 45px -12px rgba(68, 44, 18, 0.25),
+        0 0 0 1px rgba(180, 130, 70, 0.3),
+        inset 0 0 40px rgba(235, 213, 173, 0.45);
+    }
+
+    /* SVG 動畫關鍵影格 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(-14px); }
+      100% { transform: translateX(0px); }
+    }
+
+    @keyframes boatRockHeavy {
+      0%, 100% { transform: rotate(-7deg) translateY(0px); }
+      50% { transform: rotate(7deg) translateY(-6px); }
+    }
+
+    @keyframes boatSteady {
+      0%, 100% { transform: rotate(-0.8deg); }
+      50% { transform: rotate(0.8deg); }
+    }
+
+    @keyframes stickHit {
+      0% { transform: rotate(-42deg); }
+      45% { transform: rotate(12deg); }
+      100% { transform: rotate(-42deg); }
+    }
+
+    @keyframes fanWave {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(12deg); }
+    }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+      35% { transform: scaleY(1.14) scaleX(0.94); opacity: 1; }
+      70% { transform: scaleY(0.92) scaleX(1.06); opacity: 0.88; }
+    }
+
+    @keyframes windGust {
+      0% { stroke-dashoffset: 120; opacity: 0.2; }
+      50% { opacity: 0.95; }
+      100% { stroke-dashoffset: 0; opacity: 0.2; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.6)); }
+      50% { filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.95)); }
+    }
+
+    @keyframes flagWave {
+      0%, 100% { transform: skewY(0deg); }
+      50% { transform: skewY(-4deg); }
+    }
+
+    .anim-float { animation: floatSlow 3.6s ease-in-out infinite; }
+    .anim-wave { animation: waveMove 4.5s ease-in-out infinite; }
+    .anim-rock-heavy { transform-origin: center bottom; animation: boatRockHeavy 1.2s ease-in-out infinite; }
+    .anim-steady { transform-origin: center bottom; animation: boatSteady 3.2s ease-in-out infinite; }
+    .anim-stick { transform-origin: 155px 150px; animation: stickHit 0.55s ease-in-out 2; }
+    .anim-fan { transform-origin: bottom center; animation: fanWave 1.2s ease-in-out infinite; }
+    .anim-flame { transform-origin: bottom center; animation: flameFlicker 1.1s ease-in-out infinite; }
+    .anim-wind { stroke-dasharray: 60 60; animation: windGust 2.2s linear infinite; }
+    .anim-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
+    .anim-flag { transform-origin: left center; animation: flagWave 2s ease-in-out infinite; }
+
+    /* 翻頁轉場 */
+    .page-enter {
+      animation: pageFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 地圖互動區塊 */
+    .map-region {
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .map-region:hover {
+      filter: brightness(1.08) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+      transform: translateY(-2px);
+    }
+
+    /* 列印獎狀樣式 */
+    @media print {
+      body * { visibility: hidden; }
+      #certificatePrintArea, #certificatePrintArea * { visibility: visible; }
+      #certificatePrintArea {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 90%;
+        height: fit-content;
+      }
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f5ebd6; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #cbb082; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #b08d55; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- 頂部導覽與章節工具列 -->
+  <header class="sticky top-0 z-30 bg-[#3a2614]/95 backdrop-blur-md text-amber-50 shadow-lg border-b border-amber-700/50">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 書名標題 -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToPage(0)">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-600 text-white font-serif-tc font-black text-lg shadow">
+          火
+        </span>
+        <div>
+          <h1 class="font-serif-tc font-bold text-base sm:text-lg tracking-wide text-amber-100 leading-tight">
+            火燒連環船
+          </h1>
+          <p class="text-[11px] sm:text-xs text-amber-300/90">國小六年級國語第九課｜AI 互動有聲繪本</p>
+        </div>
+      </div>
+
+      <!-- 語音朗讀、音效與章節目錄控制區 -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <!-- 音效開關按鈕 -->
+        <button id="sfxBtn" onclick="toggleSfx()"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-amber-200 text-xs font-bold border border-amber-500/40 transition cursor-pointer"
+          title="開啟或關閉互動音效（戰鼓、軍棍、鐵鍊、風火聲）">
+          <span id="sfxIcon">🎵</span>
+          <span id="sfxLabel" class="hidden sm:inline">音效開</span>
+        </button>
+
+        <!-- 語音朗讀按鈕 -->
+        <button id="ttsBtn" onclick="toggleSpeech()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+          title="朗讀本頁課文與故事旁白">
+          <span id="ttsIcon">🔊</span>
+          <span id="ttsLabel">朗讀旁白</span>
+        </button>
+
+        <!-- 自動翻頁開關 -->
+        <button id="autoPlayBtn" onclick="toggleAutoPlay()"
+          class="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-amber-200 text-xs font-medium border border-amber-600/40 transition cursor-pointer"
+          title="朗讀完畢後自動翻至下一頁">
+          <span id="autoPlayDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span>自動翻頁</span>
+        </button>
+
+        <!-- 章節目錄按鈕 -->
+        <button onclick="toggleTocModal()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-900/80 hover:bg-amber-800 text-amber-100 text-xs sm:text-sm font-bold border border-amber-500/40 transition cursor-pointer">
+          <span>📖</span>
+          <span>目錄 (<span id="pageIndicatorHeader">1/7</span>)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 閱讀進度條 -->
+    <div class="w-full h-1.5 bg-amber-950">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 transition-all duration-300" style="width: 14%;"></div>
+    </div>
+  </header>
+
+  <!-- 主要繪本舞台區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+    <div id="bookContainer" class="storybook-frame rounded-3xl p-4 sm:p-7 md:p-8 min-h-[560px] flex flex-col justify-between relative overflow-hidden">
+      <!-- 動態內容將由 JavaScript 渲染至此 -->
+    </div>
+
+    <!-- 底部翻頁導覽列 -->
+    <div class="mt-4 sm:mt-5 flex items-center justify-between gap-3">
+      <button id="prevBtn" onclick="prevPage()"
+        class="flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-white hover:bg-amber-50 disabled:opacity-40 disabled:pointer-events-none text-amber-950 font-bold text-sm sm:text-base shadow-md border border-amber-300 transition active:scale-95 cursor-pointer">
+        <span>◀</span>
+        <span>上一頁</span>
+      </button>
+
+      <!-- 頁碼圓點指示器 -->
+      <div id="dotsContainer" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1 px-2">
+        <!-- JS 生成 -->
+      </div>
+
+      <button id="nextBtn" onclick="nextPage()"
+        class="flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm sm:text-base shadow-md transition active:scale-95 cursor-pointer">
+        <span id="nextBtnText">下一頁</span>
+        <span>▶</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- 互動彩蛋提示框 (取代 alert) -->
+  <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4 max-w-lg w-[92%]">
+    <div class="bg-[#2c1d11]/95 text-amber-50 px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-amber-400 flex items-start gap-3">
+      <span id="toastIcon" class="text-2xl shrink-0">💡</span>
+      <div>
+        <h4 id="toastTitle" class="font-bold text-amber-300 text-sm sm:text-base">歷史小錦囊</h4>
+        <p id="toastText" class="text-xs sm:text-sm text-amber-50/95 leading-relaxed mt-0.5"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 章節目錄彈窗 -->
+  <div id="tocModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-[#fffdf8] border-2 border-amber-400 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-200">
+        <h3 class="font-serif-tc font-black text-xl sm:text-2xl text-amber-950 flex items-center gap-2">
+          <span>📜</span>
+          <span>《火燒連環船》繪本章節目錄</span>
+        </h3>
+        <button onclick="toggleTocModal()" class="w-9 h-9 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="tocList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <!-- JS 動態填入 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. Web Audio API 合成音效引擎（戰鼓、軍棍、鐵鍊聲、風聲、火焰聲、過關號角）
+    // =========================================================================
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!sfxEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      try {
+        if (type === 'drum') {
+          // 雄渾戰鼓聲
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.45);
+          gain.gain.setValueAtTime(0.85, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.52);
+        } else if (type === 'stick') {
+          // 軍棍重擊聲（兩連擊）
+          [0, 0.24].forEach(offset => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(55, now + offset + 0.16);
+            gain.gain.setValueAtTime(0.75, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.2);
+          });
+        } else if (type === 'chain') {
+          // 金屬鐵鍊清脆鏗鏘聲
+          [880, 1320, 1760].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.14, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.06 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.3);
+          });
+        } else if (type === 'wind') {
+          // 呼嘯東南風白噪音濾波
+          const bufferSize = ctx.sampleRate * 0.9;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(320, now);
+          filter.frequency.exponentialRampToValueAtTime(780, now + 0.45);
+          filter.frequency.exponentialRampToValueAtTime(360, now + 0.9);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.35, now + 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.9);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+        } else if (type === 'fire') {
+          // 烈火燃燒爆裂與低鳴
+          const bufferSize = ctx.sampleRate * 1.1;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (Math.random() > 0.85 ? 1.5 : 0.6);
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(650, now);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 1.1);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+        } else if (type === 'fanfare') {
+          // 過關勝利號角音效
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.28, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.38);
+          });
+        } else if (type === 'click') {
+          // 清脆互動按鈕音
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.07);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+      } catch (e) {
+        // 忽略瀏覽器音訊權限限制
+      }
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const icon = document.getElementById('sfxIcon');
+      const label = document.getElementById('sfxLabel');
+      if (sfxEnabled) {
+        icon.textContent = '🎵';
+        label.textContent = '音效開';
+        playSound('click');
+        showToast('音效已開啟', '點擊地圖地標、軍棍、鐵鍊或火船時將播放歷史場景音效！');
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = '音效關';
+      }
+    }
+
+    // =========================================================================
+    // 1. 資料庫：三國主公與關鍵人物圖鑑 (高精細原創 SVG 頭像)
+    // =========================================================================
+    const CHARACTERS = {
+      caocao: {
+        id: 'caocao',
+        name: '曹操',
+        courtesy: '字孟德',
+        faction: '北方勢力（曹魏奠基者）',
+        badgeClass: 'bg-blue-100 text-blue-800 border-blue-300',
+        headerBg: 'from-blue-700 to-indigo-900',
+        actionLabel: '拔劍指江',
+        traits: '野心勃勃、足智多謀、驕傲輕敵',
+        role: '東漢末年北方霸主，建安十三年親率二十多萬大軍南下，欲消滅孫權與劉備。因不擅水戰且過度自信，誤信黃蓋詐降與龐統連環計，最終在赤壁慘敗。',
+        quote: '「現在是冬天，只吹西北風，不必擔心火攻！」',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="bgCao" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="22" fill="url(#bgCao)"/>
+            <path d="M18 120 C22 86, 98 86, 102 120 Z" fill="#172554"/>
+            <path d="M30 120 C34 92, 86 92, 90 120 Z" fill="#dc2626"/>
+            <path d="M44 92 L60 112 L76 92" fill="none" stroke="#fbbf24" stroke-width="4"/>
+            <ellipse cx="60" cy="58" rx="23" ry="27" fill="#fcd34d"/>
+            <ellipse cx="60" cy="59" rx="21" ry="25" fill="#fde68a"/>
+            <path d="M35 42 L85 42 L80 22 L40 22 Z" fill="#111827"/>
+            <rect x="33" y="39" width="54" height="6" rx="2" fill="#f59e0b"/>
+            <circle cx="60" cy="31" r="4" fill="#fbbf24"/>
+            <path d="M43 50 L54 53" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+            <path d="M77 50 L66 53" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="49" cy="57" r="2.6" fill="#111827"/>
+            <circle cx="71" cy="57" r="2.6" fill="#111827"/>
+            <path d="M47 71 Q60 67 73 71" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+            <path d="M55 77 L60 93 L65 77 Z" fill="#1f2937"/>
+          </svg>`
+      },
+      sunquan: {
+        id: 'sunquan',
+        name: '孫權',
+        courtesy: '字仲謀',
+        faction: '東南勢力（東吳建立者）',
+        badgeClass: 'bg-red-100 text-red-800 border-red-300',
+        headerBg: 'from-red-700 to-rose-900',
+        actionLabel: '拔刀決斷',
+        traits: '年輕有為、善用賢才、果斷抗敵',
+        role: '年少繼承父兄江東基業，面對曹操大軍壓境，採納周瑜與諸葛亮建議，決定聯合劉備共同抗曹，赤壁一戰後成功鞏固江南統治。',
+        quote: '「聯劉抗曹，守護江東六郡八十一州！」',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="bgSun" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#991b1b"/><stop offset="100%" stop-color="#ef4444"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="22" fill="url(#bgSun)"/>
+            <path d="M18 120 C24 85, 96 85, 102 120 Z" fill="#7f1d1d"/>
+            <path d="M42 90 L60 115 L78 90" fill="none" stroke="#fcd34d" stroke-width="4.5"/>
+            <ellipse cx="60" cy="58" rx="22" ry="26" fill="#fed7aa"/>
+            <path d="M38 40 L82 40 L76 20 L44 20 Z" fill="#7c2d12"/>
+            <rect x="35" y="37" width="50" height="6" rx="3" fill="#fbbf24"/>
+            <circle cx="60" cy="29" r="4.5" fill="#fef08a"/>
+            <path d="M43 49 Q49 46 55 50" fill="none" stroke="#451a03" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M77 49 Q71 46 65 50" fill="none" stroke="#451a03" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="49" cy="56" r="2.6" fill="#065f46"/>
+            <circle cx="71" cy="56" r="2.6" fill="#065f46"/>
+            <path d="M49 71 Q60 68 71 71" fill="none" stroke="#581c87" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M56 76 L60 88 L64 76 Z" fill="#581c87"/>
+          </svg>`
+      },
+      liubei: {
+        id: 'liubei',
+        name: '劉備',
+        courtesy: '字玄德',
+        faction: '西南勢力（蜀漢開國君主）',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        headerBg: 'from-emerald-700 to-teal-900',
+        actionLabel: '禮賢點頭',
+        traits: '仁德愛民、禮賢下士、堅毅不拔',
+        role: '早年顛沛流離，三顧茅廬請出諸葛亮。赤壁之戰時與孫權結成孫劉聯軍擊敗曹操，並藉機占領荊州大部分地區，奠定蜀漢基業。',
+        quote: '「得孔明相助，如魚得水，聯吳定能破曹！」',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="bgLiu" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="22" fill="url(#bgLiu)"/>
+            <path d="M18 120 C24 85, 96 85, 102 120 Z" fill="#064e3b"/>
+            <path d="M43 90 L60 114 L77 90" fill="none" stroke="#fde047" stroke-width="4"/>
+            <ellipse cx="36" cy="60" rx="4.5" ry="9" fill="#fde68a"/>
+            <ellipse cx="84" cy="60" rx="4.5" ry="9" fill="#fde68a"/>
+            <ellipse cx="60" cy="58" rx="22" ry="26" fill="#fef3c7"/>
+            <path d="M38 40 L82 40 L77 22 L43 22 Z" fill="#1e293b"/>
+            <rect x="36" y="37" width="48" height="6" rx="2" fill="#facc15"/>
+            <path d="M43 50 Q49 47 55 50" fill="none" stroke="#374151" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M77 50 Q71 47 65 50" fill="none" stroke="#374151" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="49" cy="56" r="2.5" fill="#1f2937"/>
+            <circle cx="71" cy="56" r="2.5" fill="#1f2937"/>
+            <path d="M53 68 Q60 72 67 68" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+            <path d="M57 75 L60 85 L63 75 Z" fill="#374151"/>
+          </svg>`
+      },
+      zhuge: {
+        id: 'zhuge',
+        name: '諸葛亮',
+        courtesy: '字孔明（號臥龍）',
+        faction: '劉備陣營（蜀漢第一軍師）',
+        badgeClass: 'bg-teal-100 text-teal-800 border-teal-300',
+        headerBg: 'from-teal-700 to-cyan-900',
+        actionLabel: '輕搖羽扇',
+        traits: '神機妙算、精通天文、氣定神閒',
+        role: '與周瑜共同商討火攻破曹之策。當周瑜為「只欠東風」憂心如焚時，諸葛亮早已觀測天象，算出近日將颳起東南風，從容淡定。',
+        quote: '「欲破曹公，宜用火攻；萬事俱備，只欠東風。」',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="bgZhuge" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#2dd4bf"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="22" fill="url(#bgZhuge)"/>
+            <path d="M20 120 C26 86, 94 86, 100 120 Z" fill="#f8fafc"/>
+            <path d="M44 90 L60 116 L76 90" fill="none" stroke="#0f766e" stroke-width="4"/>
+            <ellipse cx="60" cy="58" rx="21" ry="26" fill="#fef3c7"/>
+            <path d="M38 41 L82 41 L79 16 L41 16 Z" fill="#1e293b"/>
+            <rect x="40" y="28" width="40" height="4" fill="#38bdf8"/>
+            <rect x="55" y="25" width="10" height="10" rx="2" fill="#bae6fd"/>
+            <path d="M44 50 Q50 47 55 50" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M76 50 Q70 47 65 50" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="49" cy="56" r="2.4" fill="#111827"/>
+            <circle cx="71" cy="56" r="2.4" fill="#111827"/>
+            <path d="M56 75 L60 94 L64 75 Z" fill="#1f2937"/>
+            <ellipse cx="92" cy="96" rx="14" ry="18" class="anim-fan" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          </svg>`
+      },
+      zhouyu: {
+        id: 'zhouyu',
+        name: '周瑜',
+        courtesy: '字公瑾（周郎）',
+        faction: '孫權陣營（東吳大都督）',
+        badgeClass: 'bg-orange-100 text-orange-800 border-orange-300',
+        headerBg: 'from-orange-600 to-red-800',
+        actionLabel: '揮劍令旗',
+        traits: '英俊瀟灑、運籌帷幄、精通音律',
+        role: '孫劉聯軍前線總指揮，洞察曹軍不擅水戰的弱點，定下火攻大計，與老將黃蓋合演「苦肉計」，成功誘使曹操上當。',
+        quote: '「曹軍遠來不習水戰，破曹必用火攻！」',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="bgZhou" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c2410c"/><stop offset="100%" stop-color="#f97316"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="22" fill="url(#bgZhou)"/>
+            <path d="M16 120 C22 86, 98 86, 104 120 Z" fill="#dc2626"/>
+            <path d="M32 120 C36 90, 84 90, 88 120 Z" fill="#e2e8f0"/>
+            <ellipse cx="60" cy="59" rx="21" ry="25" fill="#ffedd5"/>
+            <path d="M36 44 C36 22, 84 22, 84 44 Z" fill="#cbd5e1"/>
+            <path d="M56 16 Q60 6 64 16 L62 26 L58 26 Z" fill="#ef4444"/>
+            <rect x="35" y="41" width="50" height="5" rx="2" fill="#f59e0b"/>
+            <path d="M43 52 L54 54" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M77 52 L66 54" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="49" cy="58" r="2.5" fill="#0f172a"/>
+            <circle cx="71" cy="58" r="2.5" fill="#0f172a"/>
+            <path d="M54 71 Q60 74 66 71" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
+      },
+      huanggai: {
+        id: 'huanggai',
+        name: '黃蓋',
+        courtesy: '字公覆',
+        faction: '孫權陣營（東吳三代老臣）',
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+        headerBg: 'from-amber-700 to-stone-800',
+        actionLabel: '揮鞭衝鋒',
+        traits: '赤膽忠心、勇猛果斷、不顧自身安危',
+        role: '主動向周瑜獻計並忍痛挨打五十軍棍，演出「苦肉計」騙取曹操信任；決戰當晚親率二十幾艘滿載乾柴與油的火船衝入曹營。',
+        quote: '「為破曹賊，老臣甘願受此五十軍棍！」',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="bgHuang" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#78350f"/><stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="22" fill="url(#bgHuang)"/>
+            <path d="M18 120 C24 85, 96 85, 102 120 Z" fill="#92400e"/>
+            <path d="M35 120 C38 92, 82 92, 85 120 Z" fill="#d97706"/>
+            <ellipse cx="60" cy="58" rx="22" ry="25" fill="#fed7aa"/>
+            <path d="M36 42 C38 22, 82 22, 84 42 Z" fill="#b45309"/>
+            <rect x="35" y="39" width="50" height="5" rx="2" fill="#fef08a"/>
+            <path d="M42 49 L54 52" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M78 49 L66 52" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="49" cy="56" r="2.5" fill="#1c1917"/>
+            <circle cx="71" cy="56" r="2.5" fill="#1c1917"/>
+            <path d="M40 68 Q60 63 80 68 Q76 96 60 100 Q44 96 40 68 Z" fill="#f8fafc"/>
+          </svg>`
+      },
+      pangtong: {
+        id: 'pangtong',
+        name: '龐統',
+        courtesy: '字士元（號鳳雛）',
+        faction: '名士（暗助孫劉聯軍）',
+        badgeClass: 'bg-purple-100 text-purple-800 border-purple-300',
+        headerBg: 'from-purple-700 to-indigo-900',
+        actionLabel: '獻連環策',
+        traits: '足智多謀、與臥龍齊名、巧設連環',
+        role: '受周瑜所託前往曹營，針對曹軍暈船問題獻上「連環計」，建議將數十艘戰船以鐵鍊鎖起並釘上木板，使曹軍戰船在火攻時無處可逃。',
+        quote: '「鐵鍊鎖舟釘木板，大江之上如履平地！」',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="bgPang" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#581c87"/><stop offset="100%" stop-color="#9333ea"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="22" fill="url(#bgPang)"/>
+            <path d="M20 120 C26 86, 94 86, 100 120 Z" fill="#3b0764"/>
+            <path d="M44 90 L60 114 L76 90" fill="none" stroke="#e9d5ff" stroke-width="4"/>
+            <ellipse cx="60" cy="59" rx="22" ry="25" fill="#fde68a"/>
+            <path d="M40 41 L80 41 L74 18 L46 18 Z" fill="#1e1b4b"/>
+            <rect x="37" y="38" width="46" height="5" rx="2" fill="#c084fc"/>
+            <path d="M42 49 Q49 45 55 51" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+            <path d="M78 49 Q71 45 65 51" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="49" cy="56" r="2.5" fill="#111827"/>
+            <circle cx="71" cy="56" r="2.5" fill="#111827"/>
+            <path d="M52 70 Q60 75 68 70" fill="none" stroke="#4c1d95" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+      }
+    };
+
+    // =========================================================================
+    // 2. 各頁專屬互動狀態變數
+    // =========================================================================
+    let currentPage = 0;
+    let isSpeaking = false;
+    let autoPlay = false;
+
+    // 第 1 頁（地圖與主公）狀態
+    let selectedCharKey = 'caocao';
+    let mapEra = 'prewar'; // 'prewar' (建安十三年戰前) | 'postwar' (戰後三足鼎立)
+    let activeLandmark = 'chibi';
+
+    // 第 2 頁（前情提要：隔江對峙）狀態
+    let spyTarget = 'north'; // 'north' (觀察曹軍) | 'south' (掀開聯軍營帳)
+    let drumBoost = false;
+
+    // 第 3 頁（苦肉計）狀態
+    let beatingExecuted = false;
+    let secretLetterOpen = false;
+    let secretMeetingMode = false; // false: 表面決裂 | true: 私下密謀
+
+    // 第 4 頁（連環計）狀態
+    let shipsChained = false;
+    let bigWavesActive = false;
+    let advisorWarned = false;
+
+    // 第 5 頁（只欠東風）狀態
+    let windDirection = 'NW'; // 'NW' (西北風) | 'SE' (東南風)
+    let noteOpened = false;
+
+    // 第 6 頁（火燒連環船與三足鼎立）狀態
+    let fireStage = 0; // 0: 待命, 1: 火船起航, 2: 連環烈火, 3: 曹軍北逃
+    let showPostWarTripod = false;
+
+    // 第 7 頁（戰情室與闖關測驗）狀態
+    let flippedAdvantages = {};
+    let flippedIdioms = {};
+    let quizAnswers = {};
+    let studentName = '小小軍師';
+
+    // =========================================================================
+    // 3. 繪本 7 大核心頁面資料結構
+    // =========================================================================
+    const PAGES = [
+      // ---------------- Page 0: 第 1 頁：封面與三國鼎立互動版圖 ----------------
+      {
+        id: 'map-cover',
+        shortTitle: '1.三國版圖與主公',
+        title: '九、火燒連環船——三國形勢與主公點將台',
+        narration: '歡迎來到國小六年級國語第九課，《火燒連環船》互動有聲繪本！東漢末年，曹操占據北方中原，劉備位於西南方，孫權統治東南江東。你可以切換「戰前形勢」與「戰後三足鼎立」地圖，點擊長江古戰場地標，或在下方點將台點擊七位核心人物聽聽他們的自我介紹！',
+        render: () => {
+          const char = CHARACTERS[selectedCharKey] || CHARACTERS.caocao;
+          const landmarks = {
+            chibi: { name: '🔥 赤壁（南岸）', desc: '孫劉聯軍駐紮處，周瑜與諸葛亮在此定下火攻大計，以寡擊眾扭轉戰局！' },
+            wulin: { name: '⚓ 烏林（北岸）', desc: '曹軍二十多萬大軍與連環戰船停泊處，與南岸赤壁隔著長江相對峙。' },
+            jingzhou: { name: '🏰 荊州（兵家必爭）', desc: '控制南北交通要道！赤壁戰後，劉備藉機占領荊州大部分地區，奠定蜀漢基業。' },
+            xuchang: { name: '👑 許昌（曹魏都城）', desc: '曹操「挾天子以令諸侯」的政治中心，掌握黃河流域廣大中原人口與兵力。' },
+            jianye: { name: '🏯 建業（東吳都城）', desc: '孫權統治江東六郡八十一州的核心重鎮（今江蘇南京），長江天險易守難攻。' }
+          };
+          const lm = landmarks[activeLandmark] || landmarks.chibi;
+
+          return `
+            <div class="space-y-4 page-enter">
+              <!-- 頂部封面標題與互動模式切換 -->
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300 text-xs font-bold">國小六年級國語第九課</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-xs font-bold">改編自《三國演義》</span>
+                  </div>
+                  <h2 class="font-serif-tc font-black text-2xl sm:text-3xl text-amber-950">火燒連環船：三國形勢版圖與主公點將台</h2>
+                </div>
+
+                <!-- 互動 1：戰前 / 戰後地圖時間軸切換 -->
+                <div class="flex items-center gap-1.5 bg-amber-100 p-1.5 rounded-2xl border border-amber-300">
+                  <button onclick="setMapEra('prewar')"
+                    class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+                      mapEra === 'prewar' ? 'bg-red-600 text-white shadow' : 'text-amber-900 hover:bg-amber-200'
+                    }">
+                    ⚔️ 戰前形勢 (208年)
+                  </button>
+                  <button onclick="setMapEra('postwar')"
+                    class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+                      mapEra === 'postwar' ? 'bg-amber-800 text-amber-100 shadow' : 'text-amber-900 hover:bg-amber-200'
+                    }">
+                    🏆 戰後三足鼎立
+                  </button>
+                </div>
+              </div>
+
+              <!-- 中央雙欄：左側 SVG 互動版圖 / 右側主公點將台 -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <!-- 左側：三國互動版圖 + 地標放大鏡 (7欄) -->
+                <div class="lg:col-span-7 bg-[#f8eed8] rounded-2xl p-3 border-2 border-amber-300 shadow-inner flex flex-col justify-between space-y-2.5">
+                  <svg viewBox="0 0 560 365" class="w-full h-auto rounded-xl bg-[#efe0c1]">
+                    <defs>
+                      <pattern id="seaPat" width="24" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M0 12 Q6 8 12 12 T24 12" fill="none" stroke="#93c5fd" stroke-width="1.2" opacity="0.6"/>
+                      </pattern>
+                    </defs>
+
+                    <!-- 東海與方位羅盤 -->
+                    <rect x="365" y="0" width="195" height="365" fill="#dbeafe"/>
+                    <rect x="365" y="0" width="195" height="365" fill="url(#seaPat)"/>
+                    <g transform="translate(508, 46)">
+                      <circle cx="0" cy="0" r="22" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+                      <polygon points="0,-16 4,0 0,16 -4,0" fill="#dc2626"/>
+                      <text x="-5" y="-25" font-size="10" font-weight="bold" fill="#78350f">北</text>
+                      <text x="-5" y="33" font-size="10" font-weight="bold" fill="#78350f">南</text>
+                      <text x="-35" y="4" font-size="10" font-weight="bold" fill="#78350f">西</text>
+                      <text x="25" y="4" font-size="10" font-weight="bold" fill="#78350f">東</text>
+                    </g>
+
+                    <!-- 1. 北方：魏（曹魏） -->
+                    <g class="map-region" onclick="selectCharacter('caocao')">
+                      <path d="M40 24 L425 20 L448 135 L395 182 L265 178 L195 155 L120 165 L45 120 Z"
+                        fill="#3b82f6" fill-opacity="0.84" stroke="#1e3a8a" stroke-width="3"/>
+                      <rect x="185" y="55" width="150" height="58" rx="12" fill="#1e3a8a" fill-opacity="0.92"/>
+                      <text x="260" y="80" text-anchor="middle" fill="#ffffff" font-family="Noto Serif TC" font-weight="900" font-size="20">魏（曹魏）</text>
+                      <text x="260" y="102" text-anchor="middle" fill="#bfdbfe" font-size="12" font-weight="bold">主公：曹操（北方中原）</text>
+                    </g>
+
+                    <!-- 2. 西南：蜀（蜀漢） -->
+                    <g class="map-region" onclick="selectCharacter('liubei')">
+                      <path d="M45 125 L120 168 L195 158 L${mapEra === 'postwar' ? '265' : '235'} 185 L${mapEra === 'postwar' ? '258' : '225'} 275 L175 340 L50 325 L25 220 Z"
+                        fill="#16a34a" fill-opacity="0.84" stroke="#14532d" stroke-width="3"/>
+                      <rect x="65" y="205" width="145" height="58" rx="12" fill="#14532d" fill-opacity="0.92"/>
+                      <text x="137" y="230" text-anchor="middle" fill="#ffffff" font-family="Noto Serif TC" font-weight="900" font-size="20">蜀（蜀漢）</text>
+                      <text x="137" y="252" text-anchor="middle" fill="#bbf7d0" font-size="12" font-weight="bold">主公：劉備（西南益州）</text>
+                    </g>
+
+                    <!-- 3. 東南：吳（東吳） -->
+                    <g class="map-region" onclick="selectCharacter('sunquan')">
+                      <path d="M268 185 L395 185 L455 235 L430 340 L262 345 L258 275 Z"
+                        fill="#dc2626" fill-opacity="0.84" stroke="#7f1d1d" stroke-width="3"/>
+                      <rect x="285" y="242" width="145" height="58" rx="12" fill="#7f1d1d" fill-opacity="0.92"/>
+                      <text x="357" y="267" text-anchor="middle" fill="#ffffff" font-family="Noto Serif TC" font-weight="900" font-size="20">吳（東吳）</text>
+                      <text x="357" y="289" text-anchor="middle" fill="#fecaca" font-size="12" font-weight="bold">主公：孫權（東南江東）</text>
+                    </g>
+
+                    <!-- 黃河與長江 -->
+                    <path d="M65 80 Q160 55 220 90 T340 75 L425 68" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M55 195 Q155 212 235 192 Q310 175 375 200 L448 202" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round"/>
+
+                    <!-- 戰前曹軍南下箭頭 vs 戰後三足鼎立徽章 -->
+                    ${mapEra === 'prewar' ? `
+                      <g>
+                        <path d="M265 116 L285 155" stroke="#fef08a" stroke-width="4" stroke-dasharray="5 3"/>
+                        <polygon points="287,160 278,149 292,148" fill="#fef08a"/>
+                        <rect x="145" y="122" width="128" height="22" rx="6" fill="#1e293b"/>
+                        <text x="209" y="137" text-anchor="middle" fill="#fde047" font-size="11" font-weight="bold">曹操親率20萬大軍南下</text>
+                      </g>
+                    ` : `
+                      <g transform="translate(212, 165)">
+                        <rect width="142" height="32" rx="16" fill="#fef08a" stroke="#b45309" stroke-width="2.5"/>
+                        <text x="71" y="21" text-anchor="middle" fill="#78350f" font-size="13" font-weight="900">🏆 三足鼎立局面形成</text>
+                      </g>
+                    `}
+
+                    <!-- 互動 2：長江古戰場與五大歷史地標圖釘 -->
+                    <!-- 許昌 -->
+                    <g transform="translate(295, 128)" onclick="selectLandmark('xuchang')" class="cursor-pointer">
+                      <circle r="11" fill="${activeLandmark === 'xuchang' ? '#f59e0b' : '#1e293b'}" stroke="#fff" stroke-width="2"/>
+                      <text y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">許</text>
+                    </g>
+                    <!-- 荊州 -->
+                    <g transform="translate(232, 205)" onclick="selectLandmark('jingzhou')" class="cursor-pointer">
+                      <circle r="12" fill="${activeLandmark === 'jingzhou' ? '#f59e0b' : '#15803d'}" stroke="#fff" stroke-width="2"/>
+                      <text y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">荊州</text>
+                    </g>
+                    <!-- 烏林 -->
+                    <g transform="translate(285, 166)" onclick="selectLandmark('wulin')" class="cursor-pointer">
+                      <circle r="12" fill="${activeLandmark === 'wulin' ? '#f59e0b' : '#1d4ed8'}" stroke="#fff" stroke-width="2"/>
+                      <text y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">烏林</text>
+                    </g>
+                    <!-- 赤壁 -->
+                    <g transform="translate(296, 194)" onclick="selectLandmark('chibi')" class="cursor-pointer anim-glow">
+                      <circle r="15" fill="#ef4444" stroke="#fef08a" stroke-width="2.5"/>
+                      <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">赤壁</text>
+                    </g>
+                    <!-- 建業 -->
+                    <g transform="translate(392, 206)" onclick="selectLandmark('jianye')" class="cursor-pointer">
+                      <circle r="11" fill="${activeLandmark === 'jianye' ? '#f59e0b' : '#991b1b'}" stroke="#fff" stroke-width="2"/>
+                      <text y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">吳</text>
+                    </g>
+                  </svg>
+
+                  <!-- 長江古戰場放大鏡地標快選列 -->
+                  <div class="bg-white/95 p-2.5 rounded-xl border border-amber-300 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                      <span class="text-xs font-black text-amber-950">🔍 長江古戰場放大鏡（點擊地標看戰略秘密）：</span>
+                      <div class="flex gap-1">
+                        ${Object.entries(landmarks).map(([k, v]) => `
+                          <button onclick="selectLandmark('${k}')"
+                            class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                              activeLandmark === k ? 'bg-red-600 text-white' : 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                            }">
+                            ${v.name.split('（')[0].replace(/^[^\s]+\s/, '')}
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                    <div class="text-xs text-stone-800 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+                      <strong class="text-red-700">${lm.name}：</strong>${lm.desc}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 右側：三國陣營軍旗點將台 (5欄) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border-2 border-amber-300 shadow-md overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div class="bg-gradient-to-r ${char.headerBg} p-4 text-white flex items-center gap-3.5">
+                      <div class="w-20 h-20 rounded-2xl overflow-hidden border-2 border-white/80 shadow-lg shrink-0 bg-white anim-float">
+                        ${char.svg}
+                      </div>
+                      <div>
+                        <div class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold mb-1">
+                          ${char.faction}
+                        </div>
+                        <h3 class="font-serif-tc font-black text-2xl sm:text-3xl tracking-wide">
+                          ${char.name} <span class="text-sm font-normal text-amber-200">（${char.courtesy}）</span>
+                        </h3>
+                        <span class="inline-block mt-1 text-[11px] bg-amber-400/30 px-2 py-0.5 rounded text-amber-100">
+                          ✨ 絕技：${char.actionLabel}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="p-4 space-y-2.5 text-xs sm:text-sm">
+                      <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                        <span class="font-bold text-amber-950">🌟 性格特點：</span>
+                        <span class="text-amber-900">${char.traits}</span>
+                      </div>
+                      <p class="text-stone-700 leading-relaxed text-justify">${char.role}</p>
+                      <div class="bg-stone-100 p-2.5 rounded-xl border-l-4 border-amber-500 italic text-stone-800 text-xs">
+                        💬 經典台詞：${char.quote}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="px-4 pb-3.5">
+                    <button onclick="speakCustomText('${char.name}，${char.courtesy}。${char.quote}。${char.role}')"
+                      class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm border border-amber-300 transition cursor-pointer flex items-center justify-center gap-2">
+                      <span>🔊</span>
+                      <span>聽「${char.name}」講台詞與介紹</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 底部七大核心人物點將台徽章列 -->
+              <div class="bg-amber-100/80 p-2.5 rounded-2xl border border-amber-300">
+                <div class="text-xs font-bold text-amber-900 mb-1.5 flex items-center justify-between">
+                  <span>🚩 三國陣營軍旗點將台（點擊頭像播放戰鼓與人物台詞）：</span>
+                  <span class="hidden sm:inline text-amber-700">三大主公 ＋ 四大智將</span>
+                </div>
+                <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                  ${Object.values(CHARACTERS).map(c => `
+                    <button onclick="selectCharacter('${c.id}', true)"
+                      class="p-1.5 rounded-xl border-2 transition flex flex-col items-center text-center cursor-pointer ${
+                        selectedCharKey === c.id
+                          ? 'bg-white border-red-500 shadow-md scale-105'
+                          : 'bg-white/75 border-transparent hover:bg-white hover:border-amber-400'
+                      }">
+                      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden mb-1">
+                        ${c.svg}
+                      </div>
+                      <span class="font-bold text-xs text-stone-900">${c.name}</span>
+                      <span class="text-[10px] px-1.5 rounded ${c.badgeClass}">${c.id === 'caocao' ? '魏主公' : c.id === 'sunquan' ? '吳主公' : c.id === 'liubei' ? '蜀主公' : '智將'}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      // ---------------- Page 1: 第 2 頁：前情提要——大軍壓境與隔江對峙 ----------------
+      {
+        id: 'scene1',
+        shortTitle: '2.大軍壓境對峙',
+        title: '第二幕：前情提要——大軍壓境，隔江對峙',
+        narration: '東漢末年，群雄並起，曹操親自率領二十多萬大軍南下，企圖消滅劉備和孫權。孫權和劉備組成聯軍，雙方於赤壁相遇。曹操的軍隊來自北方，不擅水戰，只好退守長江以北，與孫劉聯軍隔江對峙。周瑜和諸葛亮商討計策，認為正面交戰如同以卵擊石，於是決定採取火攻！',
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto page-enter">
+            <!-- SVG 互動場景插畫 (7欄) -->
+            <div class="lg:col-span-7 rounded-2xl overflow-hidden border-2 border-amber-300 shadow-lg bg-sky-100 relative">
+              <svg viewBox="0 0 600 380" class="w-full h-auto block">
+                <defs>
+                  <linearGradient id="s1Sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#fef3c7"/>
+                  </linearGradient>
+                  <linearGradient id="s1River" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#1d4ed8"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0369a1"/>
+                  </linearGradient>
+                </defs>
+                <rect width="600" height="220" fill="url(#s1Sky)"/>
+                <circle cx="95" cy="58" r="26" fill="#fde047"/>
+
+                <!-- 北岸：曹軍大營（望遠鏡聚焦時高亮） -->
+                <g opacity="${spyTarget === 'north' ? '1' : '0.72'}" class="transition-opacity duration-300">
+                  <path d="M0 115 Q140 100 265 142 L235 215 L0 215 Z" fill="#65a30d"/>
+                  <polygon points="30,132 70,92 110,132" fill="#1e3a8a"/>
+                  <polygon points="100,142 135,106 170,142" fill="#1d4ed8"/>
+                  <line x1="185" y1="75" x2="185" y2="142" stroke="#1e293b" stroke-width="4"/>
+                  <rect x="187" y="78" width="44" height="24" fill="#1d4ed8" class="anim-flag"/>
+                  <text x="198" y="95" fill="#fff" font-weight="bold" font-size="14">曹</text>
+                  <rect x="20" y="148" width="215" height="26" rx="8" fill="#1e3a8a"/>
+                  <text x="127" y="165" text-anchor="middle" fill="#fde047" font-weight="bold" font-size="12">北岸曹軍：20萬大軍・不擅水戰</text>
+                </g>
+
+                <!-- 長江波濤（點擊可擊鼓興浪） -->
+                <g onclick="triggerDrumWave()" class="cursor-pointer">
+                  <path d="M0 185 Q280 155 600 195 L600 285 Q300 250 0 285 Z" fill="url(#s1River)"/>
+                  <g class="anim-wave" stroke="#bae6fd" stroke-width="${drumBoost ? '4.5' : '2.5'}" fill="none">
+                    <path d="M30 220 Q120 205 210 220 T390 220 T570 220"/>
+                    <path d="M60 250 Q160 235 260 250 T460 250 T590 250"/>
+                  </g>
+                  <!-- 漂浮偵察小船 -->
+                  <g transform="translate(275, 200)" class="${drumBoost ? 'anim-rock-heavy' : 'anim-float'}">
+                    <path d="M0 16 L12 28 L58 28 L70 16 Z" fill="#78350f"/>
+                    <text x="35" y="10" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">🥁 點江面擊鼓！</text>
+                  </g>
+                </g>
+
+                <!-- 南岸：孫劉聯軍營帳 -->
+                <path d="M0 275 Q320 245 600 275 L600 380 L0 380 Z" fill="#15803d"/>
+                <path d="M330 275 L465 210 L600 230 L600 275 Z" fill="#991b1b"/>
+
+                <!-- 周瑜與諸葛亮帳內密商（望遠鏡切換「南岸聯軍」時掀開帳篷顯示掌心「火」字！） -->
+                <g transform="translate(115, 232)">
+                  ${spyTarget === 'south' ? `
+                    <!-- 帳篷掀開特寫：兩人同時伸出手掌寫著「火」字 -->
+                    <rect x="-15" y="-18" width="235" height="155" rx="16" fill="#fef3c7" stroke="#dc2626" stroke-width="3.5"/>
+                    <text x="102" y="4" text-anchor="middle" fill="#991b1b" font-weight="900" font-size="14">✨ 帳篷掀開：兩人掌心寫出同一個字！</text>
+                    <!-- 諸葛亮 -->
+                    <circle cx="48" cy="44" r="17" fill="#fde68a"/>
+                    <rect x="35" y="18" width="26" height="15" fill="#1e293b"/>
+                    <path d="M24 115 C28 68, 68 68, 72 115 Z" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+                    <!-- 周瑜 -->
+                    <circle cx="156" cy="44" r="17" fill="#ffedd5"/>
+                    <path d="M139 34 C142 17, 170 17, 173 34 Z" fill="#cbd5e1"/>
+                    <path d="M132 115 C136 68, 176 68, 180 115 Z" fill="#dc2626"/>
+                    <!-- 掌心火字特寫 -->
+                    <circle cx="102" cy="65" r="28" fill="#dc2626" class="anim-glow"/>
+                    <text x="102" y="76" text-anchor="middle" fill="#fef08a" font-family="Noto Serif TC" font-weight="900" font-size="32">火</text>
+                    <text x="102" y="114" text-anchor="middle" fill="#78350f" font-weight="bold" font-size="12">不謀而合，決定火攻！</text>
+                  ` : `
+                    <!-- 一般狀態 -->
+                    <circle cx="55" cy="42" r="18" fill="#fef3c7"/>
+                    <rect x="42" y="16" width="26" height="16" fill="#1e293b"/>
+                    <path d="M30 115 C35 65, 75 65, 80 115 Z" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+                    <circle cx="135" cy="42" r="18" fill="#ffedd5"/>
+                    <path d="M118 32 C120 15, 150 15, 152 32 Z" fill="#cbd5e1"/>
+                    <path d="M110 115 C115 65, 155 65, 160 115 Z" fill="#dc2626"/>
+                    <rect x="48" y="-12" width="96" height="28" rx="10" fill="#fef08a" stroke="#dc2626" stroke-width="2"/>
+                    <text x="96" y="7" text-anchor="middle" fill="#dc2626" font-weight="900" font-size="13">商討破曹奇計…</text>
+                  `}
+                </g>
+
+                <!-- 聯軍旗幟 -->
+                <line x1="425" y1="265" x2="425" y2="345" stroke="#451a03" stroke-width="4"/>
+                <rect x="427" y="268" width="42" height="24" fill="#dc2626" class="anim-flag"/>
+                <text x="439" y="285" fill="#fef08a" font-weight="bold" font-size="14">孫</text>
+                <rect x="427" y="295" width="42" height="24" fill="#16a34a" class="anim-flag"/>
+                <text x="439" y="312" fill="#fef08a" font-weight="bold" font-size="14">劉</text>
+              </svg>
+
+              <!-- 互動 1 & 2：軍情偵察望遠鏡與擊鼓助威控制列 -->
+              <div class="p-3 bg-stone-900 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs text-amber-200 font-bold">🔭 軍情望遠鏡：</span>
+                  <button onclick="setSpyTarget('north')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition ${
+                      spyTarget === 'north' ? 'bg-blue-600 text-white' : 'bg-stone-700 text-amber-100 hover:bg-stone-600'
+                    }">
+                    偵察北岸曹軍
+                  </button>
+                  <button onclick="setSpyTarget('south')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition ${
+                      spyTarget === 'south' ? 'bg-red-600 text-white' : 'bg-stone-700 text-amber-100 hover:bg-stone-600'
+                    }">
+                    掀開南岸聯軍營帳
+                  </button>
+                </div>
+                <button onclick="triggerDrumWave()"
+                  class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs cursor-pointer active:scale-95">
+                  🥁 擊鼓興浪助威
+                </button>
+              </div>
+            </div>
+
+            <!-- 課文內容與重點解析 (5欄) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-bold">
+                第二幕｜故事開端（建安十三年・西元208年）
+              </div>
+              <h3 class="font-serif-tc font-black text-2xl sm:text-3xl text-amber-950">大軍壓境，隔江對峙</h3>
+
+              <div class="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-xs space-y-3 text-base sm:text-lg leading-relaxed text-stone-800">
+                <p>
+                  野心勃勃的曹操親自率領<strong class="text-blue-700">二十多萬大軍</strong>南下，孫權和劉備組成聯軍於<strong class="text-red-700">赤壁</strong>相遇。
+                </p>
+                <p>
+                  曹軍來自北方，<strong>不擅水戰</strong>，退守長江以北。周瑜和諸葛亮認為正面交戰如同<button onclick="showToast('成語：以卵擊石', '拿蛋去碰石頭，比喻自不量力或以弱攻強，結果必然失敗！')" class="underline decoration-amber-500 decoration-2 font-bold text-amber-900 cursor-pointer">以卵擊石 💡</button>，決定採取「<strong class="text-red-600">火攻</strong>」！
+                </p>
+              </div>
+
+              <div class="bg-amber-100/80 p-3.5 rounded-2xl border border-amber-300 text-xs sm:text-sm text-amber-950">
+                <strong>🎮 互動小提示：</strong>點擊左下方「<strong>掀開南岸聯軍營帳</strong>」，看看周瑜和諸葛亮在手心寫下了什麼字！
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ---------------- Page 2: 第 3 頁：苦肉計——周瑜打黃蓋 ----------------
+      {
+        id: 'scene2',
+        shortTitle: '3.苦肉計詐降',
+        title: '第三幕：苦肉計——周瑜打黃蓋',
+        narration: '作戰會議上，黃蓋主張敵我軍力懸殊，與其以寡擊眾，不如投降。周瑜聽了勃然大怒，罰打黃蓋五十下軍棍。被責打的黃蓋心中不滿，當天夜裡便暗中讓人送信給曹操，表示自己會奪下一批軍糧投奔他。曹操在確認黃蓋被責打的消息屬實之後，高興的接受了。',
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto page-enter">
+            <!-- SVG 互動場景插畫 (7欄) -->
+            <div class="lg:col-span-7 rounded-2xl overflow-hidden border-2 border-amber-300 shadow-lg bg-amber-950 relative">
+              <svg viewBox="0 0 600 380" class="w-full h-auto block">
+                <rect width="600" height="380" fill="#451a03"/>
+                <path d="M0 0 L300 45 L600 0 L600 90 L300 120 L0 90 Z" fill="#7c2d12"/>
+
+                <!-- 左半部：營帳戲碼（點擊人物可切換「表面決裂 vs 私下密謀」） -->
+                <g onclick="toggleSecretMeeting()" class="cursor-pointer">
+                  <rect x="18" y="72" width="275" height="252" rx="18" fill="${secretMeetingMode ? '#ecfdf5' : '#fef3c7'}" stroke="${secretMeetingMode ? '#10b981' : '#d97706'}" stroke-width="3"/>
+                  <text x="155" y="98" text-anchor="middle" fill="${secretMeetingMode ? '#065f46' : '#991b1b'}" font-weight="900" font-size="14">
+                    ${secretMeetingMode ? '🤫 【密談真相】兩人早已商量好！' : '😡 【作戰會議】表面決裂演雙簧'}
+                  </text>
+
+                  <!-- 周瑜 -->
+                  <circle cx="92" cy="152" r="20" fill="#ffedd5"/>
+                  <path d="M74 141 C77 123, 107 123, 110 141 Z" fill="#cbd5e1"/>
+                  <path d="M65 232 C71 179, 113 179, 119 232 Z" fill="#dc2626"/>
+                  <rect x="52" y="108" width="84" height="24" rx="8" fill="${secretMeetingMode ? '#059669' : '#dc2626'}"/>
+                  <text x="94" y="124" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">
+                    ${secretMeetingMode ? '辛苦老將軍了！' : '打五十軍棍！'}
+                  </text>
+
+                  <!-- 黃蓋 -->
+                  <circle cx="215" cy="172" r="20" fill="#fed7aa"/>
+                  <path d="M198 183 Q215 179 232 183 Q228 209 215 212 Q202 209 198 183 Z" fill="#fff"/>
+                  <path d="M188 248 C195 200, 235 200, 242 248 Z" fill="#b45309"/>
+
+                  <!-- 軍棍動畫（點擊「執行軍棍」觸發） -->
+                  <line x1="155" y1="150" x2="205" y2="215" stroke="#78350f" stroke-width="8" stroke-linecap="round"
+                    class="${beatingExecuted ? 'anim-stick' : ''}"/>
+                  ${beatingExecuted ? `
+                    <text x="215" y="142" text-anchor="middle" fill="#dc2626" font-weight="900" font-size="15">💥 啪！打滿五十棍！</text>
+                  ` : ''}
+
+                  <text x="155" y="275" text-anchor="middle" fill="#78350f" font-size="11" font-weight="bold">👆 點擊營帳切換「表面決裂／私下密謀」</text>
+                  <text x="155" y="295" text-anchor="middle" fill="#b45309" font-size="11">（歇後語：周瑜打黃蓋——一個願打，一個願挨）</text>
+                </g>
+
+                <!-- 右半部：夜晚竹簡密信互動卷軸 -->
+                <rect x="308" y="72" width="275" height="252" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                <text x="445" y="98" text-anchor="middle" fill="#fde047" font-weight="900" font-size="14">【夜晚】偷看黃蓋的詐降密信</text>
+
+                <g transform="translate(332, 114)" onclick="toggleSecretLetter()" class="cursor-pointer">
+                  <rect x="0" y="0" width="226" height="135" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+                  ${secretLetterOpen ? `
+                    <text x="113" y="24" text-anchor="middle" fill="#991b1b" font-weight="900" font-size="13">📜 黃蓋詐降書內容：</text>
+                    <text x="113" y="46" text-anchor="middle" fill="#451a03" font-size="11" font-weight="bold">「周瑜無禮，當眾責打老臣！」</text>
+                    <text x="113" y="66" text-anchor="middle" fill="#451a03" font-size="11" font-weight="bold">「願奪一批軍糧，駕船投奔曹公！」</text>
+                    <rect x="14" y="80" width="198" height="44" rx="8" fill="#dbeafe"/>
+                    <text x="113" y="98" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="bold">🕵️ 曹操派細作查證傷勢屬實，</text>
+                    <text x="113" y="114" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="bold">果然深信不疑，高興接受！</text>
+                  ` : `
+                    <text x="113" y="48" text-anchor="middle" fill="#78350f" font-weight="900" font-size="16">📜 封蠟竹簡密信</text>
+                    <text x="113" y="76" text-anchor="middle" fill="#b45309" font-size="12" font-weight="bold">👆 點擊展開密信全文</text>
+                    <text x="113" y="98" text-anchor="middle" fill="#92400e" font-size="11">看看黃蓋如何騙過多疑的曹操！</text>
+                  `}
+                </g>
+
+                <rect x="332" y="260" width="226" height="48" rx="10" fill="${beatingExecuted ? '#1d4ed8' : '#334155'}"/>
+                <text x="445" y="281" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">
+                  ${beatingExecuted ? '曹操：傷勢屬實，高興接受投降！' : '曹操：先派人打探黃蓋是否真被打？'}
+                </text>
+                <text x="445" y="299" text-anchor="middle" fill="#fde047" font-size="11">
+                  ${beatingExecuted ? '✅ 苦肉計大成功！' : '（點擊下方按鈕執行五十軍棍）'}
+                </text>
+              </svg>
+
+              <!-- 互動控制列 -->
+              <div class="p-3 bg-stone-900 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="executeBeating()"
+                  class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs sm:text-sm cursor-pointer active:scale-95">
+                  🏏 ${beatingExecuted ? '再次重打五十軍棍' : '執行五十軍棍（苦肉計）'}
+                </button>
+                <button onclick="toggleSecretLetter()"
+                  class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-black text-xs sm:text-sm cursor-pointer active:scale-95">
+                  📜 ${secretLetterOpen ? '收起詐降密信' : '偷看黃蓋詐降密信'}
+                </button>
+              </div>
+            </div>
+
+            <!-- 課文內容與重點解析 (5欄) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-900 text-xs font-bold">
+                第三幕｜第一計：苦肉計
+              </div>
+              <h3 class="font-serif-tc font-black text-2xl sm:text-3xl text-amber-950">苦肉計——周瑜打黃蓋</h3>
+
+              <div class="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-xs space-y-3 text-base sm:text-lg leading-relaxed text-stone-800">
+                <p>
+                  黃蓋主張「<span class="underline decoration-amber-500 decoration-2 font-bold">與其以寡擊眾，不如投降</span>」。周瑜聽了<strong>勃然大怒</strong>，罰打他<strong class="text-red-600">五十下軍棍</strong>。
+                </p>
+                <p>
+                  黃蓋暗中送信給曹操，表示願奪取軍糧投奔。曹操確認消息屬實後，高興的接受了！
+                </p>
+              </div>
+
+              <div class="bg-amber-100/80 p-3.5 rounded-2xl border border-amber-300 text-xs sm:text-sm text-amber-950">
+                <strong>🔍 課文提問思考：</strong>為什麼苦肉計需要「真打」黃蓋？因為黃蓋是東吳三代老臣，只有受重傷，曹操才會相信他真的因羞憤而叛變投降。
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ---------------- Page 3: 第 4 頁：連環計——龐統巧獻策 ----------------
+      {
+        id: 'scene3',
+        shortTitle: '4.連環計鎖戰船',
+        title: '第四幕：連環計——龐統巧獻策',
+        narration: '在曹營裡，士兵因為不習慣船上的顛簸紛紛生病。名士龐統獻計說：若能將戰船以數十艘排成一列，頭尾都以鐵鍊鎖起來，船和船之間釘上寬木板，士兵就能像在地面上行走一樣平穩。曹操依計行事，果然一點也不顛簸了，並得意的對策士說：現在是冬天，只吹西北風，不必擔心火攻！',
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto page-enter">
+            <!-- SVG 互動場景插畫 (7欄) -->
+            <div class="lg:col-span-7 rounded-2xl overflow-hidden border-2 border-amber-300 shadow-lg bg-sky-900 relative">
+              <svg viewBox="0 0 600 380" class="w-full h-auto block">
+                <defs>
+                  <linearGradient id="s3Sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#60a5fa"/>
+                  </linearGradient>
+                </defs>
+                <rect width="600" height="230" fill="url(#s3Sky)"/>
+                <rect y="230" width="600" height="150" fill="#0369a1"/>
+
+                <!-- 江面波浪（掀起大風浪時變劇烈） -->
+                <g class="anim-wave" stroke="#bae6fd" stroke-width="${bigWavesActive ? '5' : '2.5'}" fill="none">
+                  <path d="M-20 265 Q60 ${bigWavesActive ? '235' : '255'} 140 265 T300 265 T460 265 T620 265"/>
+                  <path d="M-20 315 Q80 ${bigWavesActive ? '285' : '305'} 180 315 T380 315 T580 315 T660 315"/>
+                </g>
+
+                <!-- 左上角：策士進諫 vs 曹操反駁互動氣泡 -->
+                <g transform="translate(20, 18)" onclick="toggleAdvisorWarning()" class="cursor-pointer">
+                  <rect width="275" height="68" rx="12" fill="${advisorWarned ? '#7f1d1d' : '#1e293b'}" stroke="#fbbf24" stroke-width="2"/>
+                  ${advisorWarned ? `
+                    <text x="137" y="23" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="bold">😰 策士勸諫：「萬一敵人火攻怎麼逃？」</text>
+                    <text x="137" y="45" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">😄 曹操大笑：「冬天只吹西北風，不怕！」</text>
+                    <text x="137" y="61" text-anchor="middle" fill="#93c5fd" font-size="10">（點擊切換回龐統獻計）</text>
+                  ` : `
+                    <text x="137" y="25" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">💬 點擊聽「策士警告 vs 曹操大笑」</text>
+                    <text x="137" y="47" text-anchor="middle" fill="#bfdbfe" font-size="11">看看曹操為什麼敢放心把戰船全鎖在一起？</text>
+                  `}
+                </g>
+
+                <!-- 右上角：龐統獻策提示 -->
+                <g transform="translate(315, 18)">
+                  <rect width="265" height="68" rx="12" fill="#581c87" stroke="#e9d5ff" stroke-width="2"/>
+                  <text x="132" y="25" text-anchor="middle" fill="#f3e8ff" font-size="12" font-weight="bold">鳳雛「龐統」獻連環計：</text>
+                  <text x="132" y="47" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">「鐵鍊鎖船尾，船間釘木板！」</text>
+                </g>
+
+                <!-- 三艘戰船（依據 shipsChained 與 bigWavesActive 切換動畫！） -->
+                <g transform="translate(35, 130)" class="${shipsChained ? (bigWavesActive ? 'anim-steady' : '') : (bigWavesActive ? 'anim-rock-heavy' : 'anim-float')}">
+                  <!-- 船 1 -->
+                  <path d="M10 110 L35 145 L145 145 L165 110 Z" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                  <line x1="88" y1="20" x2="88" y2="110" stroke="#292524" stroke-width="5"/>
+                  <path d="M92 25 L142 62 L92 98 Z" fill="#f8fafc"/>
+                  <!-- 船 2 -->
+                  <g transform="translate(175, 0)">
+                    <path d="M10 110 L35 145 L145 145 L165 110 Z" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                    <line x1="88" y1="20" x2="88" y2="110" stroke="#292524" stroke-width="5"/>
+                    <path d="M92 25 L142 62 L92 98 Z" fill="#f8fafc"/>
+                  </g>
+                  <!-- 船 3 -->
+                  <g transform="translate(350, 0)">
+                    <path d="M10 110 L35 145 L145 145 L165 110 Z" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                    <line x1="88" y1="20" x2="88" y2="110" stroke="#292524" stroke-width="5"/>
+                    <path d="M92 25 L142 62 L92 98 Z" fill="#f8fafc"/>
+                  </g>
+
+                  <!-- 鐵鍊與寬木板（上鎖後顯示） -->
+                  ${shipsChained ? `
+                    <rect x="145" y="106" width="55" height="10" rx="2" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+                    <rect x="320" y="106" width="55" height="10" rx="2" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+                    <ellipse cx="172" cy="128" rx="18" ry="8" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+                    <ellipse cx="347" cy="128" rx="18" ry="8" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+                    <text x="265" y="176" text-anchor="middle" fill="#fef08a" font-size="14" font-weight="900">✅ 連環船平穩如地，士兵不再暈船！</text>
+                  ` : `
+                    <text x="265" y="176" text-anchor="middle" fill="#fecaca" font-size="14" font-weight="900">🤢 戰船未相連，大風浪一吹士兵紛紛暈船嘔吐！</text>
+                  `}
+                </g>
+              </svg>
+
+              <!-- 雙重互動實驗按鈕列 -->
+              <div class="p-3 bg-stone-900 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="toggleChainShips()"
+                  class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs sm:text-sm cursor-pointer active:scale-95">
+                  ⛓️ ${shipsChained ? '解開鐵鍊（恢復單船）' : '鎖上鐵鍊與鋪設木板'}
+                </button>
+                <button onclick="toggleBigWaves()"
+                  class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-stone-950 font-black text-xs sm:text-sm cursor-pointer active:scale-95">
+                  🌊 ${bigWavesActive ? '平息江面風浪' : '測試掀起大風浪！'}
+                </button>
+              </div>
+            </div>
+
+            <!-- 課文內容與重點解析 (5欄) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-bold">
+                第四幕｜第二計：連環計
+              </div>
+              <h3 class="font-serif-tc font-black text-2xl sm:text-3xl text-amber-950">連環計——龐統巧獻策</h3>
+
+              <div class="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-xs space-y-3 text-base sm:text-lg leading-relaxed text-stone-800">
+                <p>
+                  龐統獻計將戰船頭尾以<strong>鐵鍊鎖起來</strong>，船間釘上<strong>寬木板</strong>，即使在船上操練也不會感到暈眩。
+                </p>
+                <p>
+                  曹操得意的說：「我們的船在敵軍的西北方，現在是冬天，<strong>只吹西北風</strong>，不必擔心火攻！」
+                </p>
+              </div>
+
+              <div class="bg-blue-50 p-3.5 rounded-2xl border border-blue-200 text-xs sm:text-sm text-blue-950">
+                <strong>🧪 動手做實驗：</strong>先按「<strong>測試掀起大風浪</strong>」觀察單船搖晃，再按「<strong>鎖上鐵鍊與鋪設木板</strong>」體驗連環船的平穩效果！
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ---------------- Page 4: 第 5 頁：萬事俱備，只欠東風 ----------------
+      {
+        id: 'scene4',
+        shortTitle: '5.只欠東風天象',
+        title: '第五幕：萬事俱備，只欠東風',
+        narration: '另一邊，周瑜因為萬事俱備，只欠東風而憂心如焚。精通天文的諸葛亮，卻早已觀察到近日會颳起東南風，一副氣定神閒的樣子。',
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto page-enter">
+            <!-- SVG 互動場景插畫 (7欄) -->
+            <div class="lg:col-span-7 rounded-2xl overflow-hidden border-2 border-amber-300 shadow-lg bg-slate-900 relative">
+              <svg viewBox="0 0 600 380" class="w-full h-auto block">
+                <!-- 左半：周瑜狀態（隨風向切換憂心 vs 驚喜） -->
+                <rect x="0" y="0" width="300" height="330" fill="${windDirection === 'SE' ? '#9a3412' : '#7f1d1d'}"/>
+                <text x="150" y="38" text-anchor="middle" fill="#fecaca" font-family="Noto Serif TC" font-weight="900" font-size="19">
+                  ${windDirection === 'SE' ? '周瑜：驚喜萬分！' : '周瑜：憂心如焚'}
+                </text>
+
+                <!-- 互動風向羅盤與火苗測試視覺 -->
+                <g transform="translate(30, 56)">
+                  <rect width="240" height="84" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                  <text x="120" y="22" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">
+                    🧭 當前風向：${windDirection === 'NW' ? '西北風（吹向南岸聯軍）' : '東南風（吹向北岸曹軍）'}
+                  </text>
+                  ${windDirection === 'NW' ? `
+                    <path d="M40 45 L195 62" stroke="#60a5fa" stroke-width="4" stroke-dasharray="6 4"/>
+                    <polygon points="202,63 188,55 190,68" fill="#60a5fa"/>
+                    <text x="120" y="75" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="bold">⚠️ 若現在放火，會燒到自己！</text>
+                  ` : `
+                    <path d="M200 62 L45 45" stroke="#fde047" stroke-width="4" stroke-dasharray="6 4"/>
+                    <polygon points="38,44 52,52 50,39" fill="#fde047"/>
+                    <text x="120" y="75" text-anchor="middle" fill="#86efac" font-size="11" font-weight="bold">🔥 東南風起！火勢直撲曹軍連環船！</text>
+                  `}
+                </g>
+
+                <!-- 周瑜人物 -->
+                <g transform="translate(95, 152)">
+                  <ellipse cx="55" cy="54" rx="26" ry="30" fill="#ffedd5"/>
+                  <path d="M28 38 C30 14, 80 14, 82 38 Z" fill="#cbd5e1"/>
+                  ${windDirection === 'NW' ? `
+                    <path d="M36 48 L49 43" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M74 48 L61 43" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M46 72 Q55 66 64 72" fill="none" stroke="#991b1b" stroke-width="2.5"/>
+                  ` : `
+                    <path d="M36 44 Q43 39 49 44" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M74 44 Q67 39 61 44" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M45 68 Q55 77 65 68" fill="none" stroke="#991b1b" stroke-width="2.8"/>
+                  `}
+                  <circle cx="43" cy="54" r="3" fill="#0f172a"/>
+                  <circle cx="67" cy="54" r="3" fill="#0f172a"/>
+                  <path d="M18 155 C25 92, 85 92, 92 155 Z" fill="#dc2626"/>
+                </g>
+
+                <!-- 右半：諸葛亮氣定神閒 + 錦囊紙條彩蛋 -->
+                <rect x="300" y="0" width="300" height="330" fill="#0f172a"/>
+                <text x="450" y="38" text-anchor="middle" fill="#7dd3fc" font-family="Noto Serif TC" font-weight="900" font-size="19">諸葛亮：氣定神閒</text>
+
+                <!-- 諸葛亮人物（點擊可遞出錦囊紙條） -->
+                <g transform="translate(395, 138)" onclick="toggleNote()" class="cursor-pointer">
+                  <ellipse cx="55" cy="54" rx="26" ry="30" fill="#fef3c7"/>
+                  <rect x="36" y="10" width="38" height="22" fill="#1e293b"/>
+                  <rect x="49" y="17" width="12" height="9" fill="#38bdf8"/>
+                  <path d="M36 45 Q43 40 49 45" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M74 45 Q67 40 61 45" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="43" cy="52" r="3" fill="#0f172a"/>
+                  <circle cx="67" cy="52" r="3" fill="#0f172a"/>
+                  <path d="M46 68 Q55 75 64 68" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+                  <path d="M18 155 C25 92, 85 92, 92 155 Z" fill="#f8fafc"/>
+                  <ellipse cx="96" cy="112" rx="16" ry="22" class="anim-fan" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+                </g>
+
+                <!-- 錦囊妙計紙條彈出框 -->
+                ${noteOpened ? `
+                  <g transform="translate(318, 52)" onclick="toggleNote()" class="cursor-pointer">
+                    <rect width="264" height="84" rx="12" fill="#fef9c3" stroke="#f59e0b" stroke-width="3"/>
+                    <text x="132" y="24" text-anchor="middle" fill="#991b1b" font-weight="900" font-size="13">📜 諸葛亮遞給周瑜的十六字紙條：</text>
+                    <text x="132" y="48" text-anchor="middle" fill="#1e293b" font-family="Noto Serif TC" font-weight="900" font-size="15">「欲破曹公，宜用火攻；</text>
+                    <text x="132" y="70" text-anchor="middle" fill="#dc2626" font-family="Noto Serif TC" font-weight="900" font-size="15">萬事俱備，只欠東風。」</text>
+                  </g>
+                ` : `
+                  <g transform="translate(335, 62)" onclick="toggleNote()" class="cursor-pointer anim-float">
+                    <rect width="230" height="44" rx="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+                    <text x="115" y="27" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">📜 點擊打開諸葛亮的錦囊紙條！</text>
+                  </g>
+                `}
+              </svg>
+
+              <!-- 互動季風切換器與錦囊按鈕 -->
+              <div class="p-3 bg-stone-900 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs text-amber-200 font-bold">🌬️ 季風模擬：</span>
+                  <button onclick="setWindDir('NW')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition ${
+                      windDirection === 'NW' ? 'bg-blue-600 text-white' : 'bg-stone-700 text-amber-100'
+                    }">
+                    吹西北風
+                  </button>
+                  <button onclick="setWindDir('SE')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition ${
+                      windDirection === 'SE' ? 'bg-amber-500 text-stone-950 font-black' : 'bg-stone-700 text-amber-100'
+                    }">
+                    吹東南風 ✨
+                  </button>
+                </div>
+                <button onclick="toggleNote()"
+                  class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs cursor-pointer">
+                  📜 ${noteOpened ? '收起紙條' : '看孔明紙條'}
+                </button>
+              </div>
+            </div>
+
+            <!-- 課文內容與重點解析 (5欄) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-xs font-bold">
+                第五幕｜轉折關鍵
+              </div>
+              <h3 class="font-serif-tc font-black text-2xl sm:text-3xl text-amber-950">萬事俱備，只欠東風</h3>
+
+              <div class="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-xs space-y-3 text-base sm:text-lg leading-relaxed text-stone-800">
+                <p>
+                  周瑜因為「<strong class="text-red-600">萬事俱備，只欠東風</strong>」而<span class="underline decoration-red-400 decoration-2 font-bold">憂心如焚</span>。
+                </p>
+                <p>
+                  精通天文的諸葛亮，早已觀察到近日會颳起<strong class="text-teal-700">東南風</strong>，一副<span class="underline decoration-teal-500 decoration-2 font-bold">氣定神閒</span>的樣子。
+                </p>
+              </div>
+
+              <div class="bg-amber-100/80 p-3.5 rounded-2xl border border-amber-300 text-xs sm:text-sm text-amber-950">
+                <strong>🌤️ 氣象小百科：</strong>冬天大陸冷氣團減弱東移時，南方暖空氣北上，長江中下游便會短暫轉吹「<strong>東南風</strong>」！
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ---------------- Page 5: 第 6 頁：火燒連環船與三足鼎立 ----------------
+      {
+        id: 'scene5',
+        shortTitle: '6.火燒連環船',
+        title: '第六幕：火燒連環船與三足鼎立',
+        narration: '幾天後的傍晚，黃蓋領著二十幾艘裝滿乾柴和油的小船前來詐降。黃蓋一招手，小船突然起火，江面映照的波光如白日般明亮。順著東南風，火船攻入曹軍，連環戰船無法逃脫，曹操倉皇率軍向北方逃去。赤壁一戰，讓孫權鞏固了江南的統治，劉備也藉機占領荊州大部分地區，形成三足鼎立的局面！',
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto page-enter">
+            <!-- SVG 連鎖互動戰鬥與戰後鼎立場景 (7欄) -->
+            <div class="lg:col-span-7 rounded-2xl overflow-hidden border-2 border-red-400 shadow-xl bg-slate-950 relative">
+              ${showPostWarTripod ? `
+                <!-- 切換檢視：戰後三足鼎立青銅鼎 -->
+                <svg viewBox="0 0 600 350" class="w-full h-auto block bg-gradient-to-b from-amber-100 to-amber-200">
+                  <rect x="165" y="14" width="270" height="36" rx="18" fill="#78350f"/>
+                  <text x="300" y="38" text-anchor="middle" fill="#fef08a" font-family="Noto Serif TC" font-weight="900" font-size="17">🏆 赤壁戰後：天下三分・三足鼎立</text>
+                  <g transform="translate(185, 62)">
+                    <rect x="20" y="15" width="18" height="32" rx="8" fill="none" stroke="#b45309" stroke-width="7"/>
+                    <rect x="192" y="15" width="18" height="32" rx="8" fill="none" stroke="#b45309" stroke-width="7"/>
+                    <path d="M35 35 L195 35 L180 110 Q115 130 50 110 Z" fill="#d97706" stroke="#78350f" stroke-width="4"/>
+                    <text x="115" y="84" text-anchor="middle" fill="#fffbeb" font-family="Noto Serif TC" font-weight="900" font-size="26">三足鼎立</text>
+                    <path d="M55 110 L35 165 L62 165 L78 117 Z" fill="#1d4ed8"/>
+                    <path d="M105 120 L102 170 L128 170 L125 120 Z" fill="#15803d"/>
+                    <path d="M175 110 L195 165 L168 165 L152 117 Z" fill="#dc2626"/>
+                  </g>
+                  <g transform="translate(25, 238)">
+                    <rect width="170" height="94" rx="14" fill="#1e3a8a"/><text x="85" y="32" text-anchor="middle" fill="#fff" font-weight="900" font-size="17">魏（曹操）</text>
+                    <text x="85" y="56" text-anchor="middle" fill="#bfdbfe" font-size="12">敗退北方中原一帶</text>
+                    <text x="85" y="78" text-anchor="middle" fill="#fde047" font-size="11">失去統一中國機會</text>
+                  </g>
+                  <g transform="translate(215, 238)">
+                    <rect width="170" height="94" rx="14" fill="#14532d"/><text x="85" y="32" text-anchor="middle" fill="#fff" font-weight="900" font-size="17">蜀（劉備）</text>
+                    <text x="85" y="56" text-anchor="middle" fill="#bbf7d0" font-size="12">占領荊州大部分地區</text>
+                    <text x="85" y="78" text-anchor="middle" fill="#fde047" font-size="11">奠定蜀漢政權基礎</text>
+                  </g>
+                  <g transform="translate(405, 238)">
+                    <rect width="170" height="94" rx="14" fill="#7f1d1d"/><text x="85" y="32" text-anchor="middle" fill="#fff" font-weight="900" font-size="17">吳（孫權）</text>
+                    <text x="85" y="56" text-anchor="middle" fill="#fecaca" font-size="12">成功鞏固江南統治</text>
+                    <text x="85" y="78" text-anchor="middle" fill="#fde047" font-size="11">長江天險穩守江東</text>
+                  </g>
+                </svg>
+              ` : `
+                <!-- 連環火攻三階段連鎖動畫 -->
+                <svg viewBox="0 0 600 350" class="w-full h-auto block">
+                  <defs>
+                    <linearGradient id="s5Night" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="${fireStage >= 2 ? '#7f1d1d' : '#0f172a'}"/>
+                      <stop offset="100%" stop-color="${fireStage >= 1 ? '#ea580c' : '#1e293b'}"/>
+                    </linearGradient>
+                    <linearGradient id="s5Flame" x1="0" y1="1" x2="0" y2="0">
+                      <stop offset="0%" stop-color="#dc2626"/>
+                      <stop offset="50%" stop-color="#f97316"/>
+                      <stop offset="100%" stop-color="#fef08a"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="600" height="225" fill="url(#s5Night)"/>
+                  <rect y="225" width="600" height="125" fill="${fireStage >= 2 ? '#9a3412' : '#0c4a6e'}"/>
+
+                  <!-- 東南風線條 -->
+                  <g stroke="#fde047" stroke-width="3" fill="none">
+                    <path d="M560 315 Q430 265 290 195" class="anim-wind"/>
+                    <text x="435" y="328" fill="#fef08a" stroke="none" font-size="13" font-weight="900">🌬️ 東南風助火勢！</text>
+                  </g>
+
+                  <!-- 曹軍連環大戰船（點擊可觸發階段 2 連環起火） -->
+                  <g transform="translate(45, 98)" onclick="setFireStage(2)" class="cursor-pointer">
+                    <path d="M10 115 L35 145 L145 145 L165 115 Z" fill="#451a03"/>
+                    <path d="M165 115 L190 145 L300 145 L320 115 Z" fill="#451a03"/>
+                    <line x1="88" y1="30" x2="88" y2="115" stroke="#1c1917" stroke-width="5"/>
+                    <path d="M92 35 L140 70 L92 105 Z" fill="#cbd5e1"/>
+                    <line x1="243" y1="30" x2="243" y2="115" stroke="#1c1917" stroke-width="5"/>
+                    <path d="M247 35 L295 70 L247 105 Z" fill="#cbd5e1"/>
+                    <ellipse cx="165" cy="128" rx="16" ry="7" fill="none" stroke="#94a3b8" stroke-width="4"/>
+
+                    ${fireStage >= 2 ? `
+                      <g class="anim-flame">
+                        <path d="M25 120 Q50 25 75 105 Q105 5 135 115 Z" fill="url(#s5Flame)"/>
+                        <path d="M170 120 Q200 15 230 100 Q265 0 295 115 Z" fill="url(#s5Flame)"/>
+                      </g>
+                    ` : ''}
+
+                    <rect x="35" y="152" width="250" height="26" rx="10" fill="#7f1d1d"/>
+                    <text x="160" y="170" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="900">
+                      ${fireStage >= 2 ? '🔥 鐵鍊鎖死無法逃脫，火勢一發不可收拾！' : '👆 點擊連環船：看火勢如何蔓延！'}
+                    </text>
+                  </g>
+
+                  <!-- 黃蓋衝鋒火船（點擊可觸發階段 1 點火起航） -->
+                  <g transform="translate(${fireStage >= 1 ? '315, 198' : '405, 240'})" onclick="setFireStage(1)" class="cursor-pointer transition-all duration-700">
+                    <path d="M0 32 L22 52 L110 52 L130 32 Z" fill="#b91c1c"/>
+                    <text x="65" y="46" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">乾柴＋油</text>
+                    ${fireStage >= 1 ? `<path d="M18 32 Q40 -10 65 26 Q90 -15 112 32 Z" fill="url(#s5Flame)" class="anim-flame"/>` : ''}
+                    <text x="65" y="68" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">
+                      ${fireStage >= 1 ? '🔥 波光如白日般明亮！' : '👆 點擊黃蓋小船點火'}
+                    </text>
+                  </g>
+
+                  <!-- 階段 3 提示：曹操倉皇北逃 -->
+                  ${fireStage >= 3 ? `
+                    <g transform="translate(20, 18)">
+                      <rect width="265" height="54" rx="12" fill="#1e3a8a" stroke="#fde047" stroke-width="2"/>
+                      <text x="132" y="23" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">🏃 曹操眼看大勢已去！</text>
+                      <text x="132" y="42" text-anchor="middle" fill="#fff" font-size="11">倉皇上岸，率殘兵向北方逃去！</text>
+                    </g>
+                  ` : ''}
+                </svg>
+              `}
+
+              <!-- 互動連鎖按鈕列 -->
+              <div class="p-3 bg-stone-900 flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="setFireStage(1)" class="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs cursor-pointer">1. 點燃火船</button>
+                  <button onclick="setFireStage(2)" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs cursor-pointer">2. 連環烈火</button>
+                  <button onclick="setFireStage(3)" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs cursor-pointer">3. 曹操北逃</button>
+                </div>
+                <button onclick="togglePostWarTripod()"
+                  class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 font-black text-xs cursor-pointer">
+                  ${showPostWarTripod ? '🔥 返回赤壁火攻圖' : '🏆 查看戰後三足鼎立'}
+                </button>
+              </div>
+            </div>
+
+            <!-- 課文內容與重點解析 (5欄) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-900 text-xs font-bold">
+                第六幕｜全劇高潮與結局
+              </div>
+              <h3 class="font-serif-tc font-black text-2xl sm:text-3xl text-amber-950">火燒連環船 → 三足鼎立</h3>
+
+              <div class="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-xs space-y-3 text-base sm:text-lg leading-relaxed text-stone-800">
+                <p>
+                  小船裝滿<strong>乾柴和油</strong>，起火後江面波光<span class="underline decoration-amber-500 decoration-2 font-bold">如白日般明亮</span>。連環戰船無法逃脫，火勢<span class="underline decoration-red-500 decoration-2 font-bold">一發不可收拾</span>。
+                </p>
+                <p>
+                  赤壁一戰後，孫權鞏固江南，劉備占領荊州大部分地區，形成<strong class="text-amber-900">三足鼎立</strong>的局面。
+                </p>
+              </div>
+
+              <div class="bg-red-50 p-3.5 rounded-2xl border border-red-200 text-xs sm:text-sm text-red-950">
+                <strong>✍️ 寫作修辭賞析：</strong>「波光如白日般明亮」運用了<strong>譬喻（明喻）</strong>與<strong>視覺摹寫</strong>，生動刻劃火光沖天的震撼！
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ---------------- Page 6: 第 7 頁：課文戰情室、成語翻翻卡與闖關大挑戰 ----------------
+      {
+        id: 'quiz',
+        shortTitle: '7.戰情室與闖關獎狀',
+        title: '戰情快報反轉解析・成語翻翻卡・闖關小軍師獎狀',
+        narration: '恭喜你完成火燒連環船的閱讀！點擊曹操陣營的優勢卡片，看看它們如何反轉變成致命劣勢；點擊成語翻翻卡複習課文語詞，再完成五題闖關挑戰，就能獲得專屬的小軍師榮譽獎狀喔！',
+        render: () => {
+          const advCards = [
+            { id: 'a1', front: '優勢 1：兵力二十多萬（人多勢眾）', back: '🔥 反轉劣勢：北方士兵不擅水戰、暈船生病，人多反而擁擠混亂！' },
+            { id: 'a2', front: '優勢 2：戰船數量龐大', back: '⛓️ 反轉劣勢：中了龐統連環計，鐵鍊鎖死後船越多越無法逃脫！' },
+            { id: 'a3', front: '優勢 3：自認冬天只吹西北風', back: '🌬️ 反轉劣勢：驕傲輕敵、不聽策士勸諫，東南風一起全軍覆沒！' }
+          ];
+
+          const idioms = [
+            { id: 'i1', term: '以卵擊石', mean: '比喻自不量力或以弱攻強，結果必然失敗。' },
+            { id: 'i2', term: '萬事俱備，只欠東風', mean: '比喻辦一件事一切都準備好了，只欠缺最後的關鍵條件。' },
+            { id: 'i3', term: '周瑜打黃蓋', mean: '歇後語：一個願打，一個願挨（形容雙方兩廂情願）。' },
+            { id: 'i4', term: '三足鼎立', mean: '比喻三方勢力如鼎足般相對而立，不相上下。' }
+          ];
+
+          const questions = [
+            { id: 'q1', q: '1. 誰在作戰會議上主張投降並挨打五十軍棍，演出「苦肉計」？', options: ['龐統', '黃蓋', '諸葛亮'], answer: 1 },
+            { id: 'q2', q: '2. 龐統建議將戰船頭尾以鐵鍊鎖起並釘上木板，這叫什麼計策？', options: ['連環計', '空城計', '反間計'], answer: 0 },
+            { id: 'q3', q: '3. 曹操為什麼一開始完全不擔心孫劉聯軍用「火攻」？', options: ['以為冬天只吹西北風', '戰船都是鐵做的', '已派人偷走聯軍火藥'], answer: 0 },
+            { id: 'q4', q: '4. 園遊會一切都準備好了，只差天氣放晴，最適合用哪句話形容？', options: ['以卵擊石', '三足鼎立', '萬事俱備，只欠東風'], answer: 2 },
+            { id: 'q5', q: '5. 赤壁之戰後，劉備藉機占領哪個戰略要地，形成三足鼎立？', options: ['荊州大部分地區', '許昌都城', '幽州涿縣'], answer: 0 }
+          ];
+
+          const score = questions.reduce((acc, item) => acc + (quizAnswers[item.id] === item.answer ? 1 : 0), 0);
+          const allAnswered = Object.keys(quizAnswers).length === questions.length;
+
+          return `
+            <div class="space-y-4 page-enter">
+              <!-- 互動 1：曹操優劣勢反轉翻翻卡 -->
+              <div class="bg-blue-50/90 border-2 border-blue-300 rounded-2xl p-3.5">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="font-serif-tc font-black text-base sm:text-lg text-blue-950">🔄 戰情快報反轉解析（點擊曹操的「優勢」，看它如何變成「致命劣勢」！）</h4>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                  ${advCards.map(c => {
+                    const flipped = !!flippedAdvantages[c.id];
+                    return `
+                      <button onclick="toggleAdvCard('${c.id}')"
+                        class="p-3 rounded-xl border-2 text-left transition cursor-pointer ${
+                          flipped ? 'bg-red-600 border-red-800 text-white shadow-md' : 'bg-white border-blue-300 text-blue-950 hover:bg-blue-100'
+                        }">
+                        <div class="text-[11px] font-bold opacity-80 mb-0.5">${flipped ? '💥 局勢反轉結果：' : '👆 點擊翻轉分析：'}</div>
+                        <div class="text-xs sm:text-sm font-bold leading-snug">${flipped ? c.back : c.front}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- 互動 2：成語諺語翻翻卡 -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${idioms.map(im => {
+                  const open = !!flippedIdioms[im.id];
+                  return `
+                    <button onclick="toggleIdiomCard('${im.id}')"
+                      class="p-2.5 rounded-xl border-2 text-center transition cursor-pointer ${
+                        open ? 'bg-amber-800 border-amber-950 text-amber-50' : 'bg-amber-100 border-amber-300 text-amber-950 hover:bg-amber-200'
+                      }">
+                      <div class="text-[10px] opacity-75">${open ? '📖 釋義' : '✨ 成語翻翻卡'}</div>
+                      <div class="font-bold text-xs sm:text-sm mt-0.5">${open ? im.mean : im.term}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- 互動 3：五題課文闖關與榮譽獎狀頒發 -->
+              <div class="bg-white rounded-2xl border-2 border-amber-300 p-4 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-amber-200 mb-3">
+                  <h3 class="font-serif-tc font-black text-lg sm:text-xl text-amber-950">🎯 課文闖關挑戰（答對 4 題以上獲頒小軍師獎狀！）</h3>
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-bold">
+                      得分：${score} / ${questions.length} 題
+                    </span>
+                    ${Object.keys(quizAnswers).length > 0 ? `
+                      <button onclick="resetQuiz()" class="px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">重測</button>
+                    ` : ''}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  ${questions.map(item => {
+                    const userAns = quizAnswers[item.id];
+                    const hasAnswered = userAns !== undefined;
+                    const isCorrect = userAns === item.answer;
+                    return `
+                      <div class="p-3 rounded-xl border ${hasAnswered ? (isCorrect ? 'bg-emerald-50 border-emerald-400' : 'bg-red-50 border-red-400') : 'bg-amber-50/40 border-amber-200'} space-y-1.5">
+                        <div class="font-bold text-xs sm:text-sm text-stone-900">${item.q}</div>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${item.options.map((opt, idx) => {
+                            let btnStyle = 'bg-white hover:bg-amber-100 border-amber-200 text-stone-800';
+                            if (hasAnswered) {
+                              if (idx === item.answer) btnStyle = 'bg-emerald-600 border-emerald-700 text-white font-bold';
+                              else if (idx === userAns) btnStyle = 'bg-red-500 border-red-600 text-white';
+                              else btnStyle = 'bg-white/60 border-stone-200 text-stone-400';
+                            }
+                            return `
+                              <button onclick="answerQuiz('${item.id}', ${idx})"
+                                class="px-2.5 py-1.5 rounded-lg border text-xs transition cursor-pointer ${btnStyle}">
+                                ${['A', 'B', 'C'][idx]}. ${opt}
+                              </button>
+                            `;
+                          }).join('')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- 榮譽小軍師獎狀頒發區 -->
+                ${score >= 4 ? `
+                  <div id="certificatePrintArea" class="mt-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-4 border-double border-amber-600 text-center space-y-2 shadow-lg">
+                    <div class="text-2xl">🏅📜🎖️</div>
+                    <h4 class="font-serif-tc font-black text-xl sm:text-2xl text-red-800">赤壁神機妙算小軍師・榮譽獎狀</h4>
+                    <div class="flex items-center justify-center gap-2 text-sm">
+                      <span>茲頒發給：</span>
+                      <input type="text" value="${studentName}" onchange="studentName = this.value"
+                        class="px-2 py-0.5 rounded border border-amber-400 bg-white font-bold text-center text-amber-950 w-32" />
+                      <span>同學</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-800">
+                      精通國小六年級國語第九課《火燒連環船》歷史謀略與成語典故，特頒此狀，以資鼓勵！
+                    </p>
+                    <div class="pt-1">
+                      <button onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-xs cursor-pointer">
+                        🖨️ 列印／儲存榮譽獎狀
+                      </button>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="mt-3 text-center text-xs text-amber-800">
+                    💡 完成上方測驗並答對 <strong>4 題以上</strong>，即可解鎖專屬「赤壁神機妙算小軍師」榮譽獎狀！
+                  </div>
+                `}
+              </div>
+            </div>
+          `;
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 4. 互動事件與渲染控制函式
+    // =========================================================================
+    function renderPage() {
+      const page = PAGES[currentPage];
+      const container = document.getElementById('bookContainer');
+      container.innerHTML = page.render();
+
+      document.getElementById('pageIndicatorHeader').textContent = `${currentPage + 1}/${PAGES.length}`;
+      const progressPct = Math.round(((currentPage + 1) / PAGES.length) * 100);
+      document.getElementById('progressBar').style.width = `${progressPct}%`;
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const nextBtnText = document.getElementById('nextBtnText');
+
+      prevBtn.disabled = currentPage === 0;
+      if (currentPage === PAGES.length - 1) {
+        nextBtnText.textContent = '回到第一頁';
+        nextBtn.onclick = () => goToPage(0);
+      } else {
+        nextBtnText.textContent = '下一頁';
+        nextBtn.onclick = () => nextPage();
+      }
+
+      const dotsContainer = document.getElementById('dotsContainer');
+      dotsContainer.innerHTML = PAGES.map((p, idx) => `
+        <button onclick="goToPage(${idx})"
+          title="${p.shortTitle}"
+          class="h-2.5 rounded-full transition-all cursor-pointer ${
+            idx === currentPage
+              ? 'w-7 bg-red-600 shadow-xs'
+              : 'w-2.5 bg-amber-400/70 hover:bg-amber-600'
+          }">
+        </button>
+      `).join('');
+
+      const tocList = document.getElementById('tocList');
+      tocList.innerHTML = PAGES.map((p, idx) => `
+        <button onclick="goToPage(${idx}); toggleTocModal();"
+          class="p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 cursor-pointer ${
+            idx === currentPage
+              ? 'bg-amber-100 border-red-500 shadow-xs'
+              : 'bg-white hover:bg-amber-50 border-amber-200'
+          }">
+          <span class="w-8 h-8 rounded-xl bg-amber-700 text-white font-bold text-sm flex items-center justify-center shrink-0">
+            ${idx + 1}
+          </span>
+          <div>
+            <div class="font-bold text-amber-950 text-sm sm:text-base">${p.shortTitle}</div>
+            <div class="text-xs text-stone-600 line-clamp-1">${p.title}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= PAGES.length) return;
+      stopSpeech();
+      playSound('click');
+      currentPage = index;
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextPage() {
+      if (currentPage < PAGES.length - 1) goToPage(currentPage + 1);
+    }
+
+    function prevPage() {
+      if (currentPage > 0) goToPage(currentPage - 1);
+    }
+
+    // 第 1 頁互動控制
+    function setMapEra(era) {
+      mapEra = era;
+      playSound('drum');
+      renderPage();
+    }
+
+    function selectLandmark(key) {
+      activeLandmark = key;
+      playSound('drum');
+      renderPage();
+    }
+
+    function selectCharacter(key, speakQuote = false) {
+      selectedCharKey = key;
+      playSound('click');
+      renderPage();
+      if (speakQuote && CHARACTERS[key]) {
+        const c = CHARACTERS[key];
+        speakCustomText(`${c.name}，${c.courtesy}。${c.quote}`);
+      }
+    }
+
+    // 第 2 頁互動控制
+    function setSpyTarget(target) {
+      spyTarget = target;
+      playSound('click');
+      renderPage();
+      if (target === 'south') {
+        showToast('✨ 帳篷掀開了！', '周瑜和諸葛亮伸出手掌，掌心竟然不約而同都寫著一個「火」字！');
+      }
+    }
+
+    function triggerDrumWave() {
+      drumBoost = !drumBoost;
+      playSound('drum');
+      renderPage();
+      if (drumBoost) {
+        showToast('🥁 戰鼓雷鳴・江浪翻湧！', '北方曹軍士兵不擅水戰，船隻一搖晃就紛紛頭暈生病！');
+      }
+    }
+
+    // 第 3 頁互動控制
+    function executeBeating() {
+      beatingExecuted = true;
+      playSound('stick');
+      renderPage();
+      showToast('🏏 執行五十軍棍！', '黃蓋被當眾重打五十軍棍，消息傳到曹營，曹操果然相信黃蓋因羞憤而決定投降！');
+    }
+
+    function toggleSecretLetter() {
+      secretLetterOpen = !secretLetterOpen;
+      playSound('click');
+      renderPage();
+    }
+
+    function toggleSecretMeeting() {
+      secretMeetingMode = !secretMeetingMode;
+      playSound('click');
+      renderPage();
+    }
+
+    // 第 4 頁互動控制
+    function toggleChainShips() {
+      shipsChained = !shipsChained;
+      playSound('chain');
+      renderPage();
+      if (shipsChained) {
+        showToast('⛓️ 連環船完工！', '數十艘戰船以鐵鍊相連並釘上寬木板，即使遇到大風浪也平穩如地！');
+      }
+    }
+
+    function toggleBigWaves() {
+      bigWavesActive = !bigWavesActive;
+      playSound('wind');
+      renderPage();
+    }
+
+    function toggleAdvisorWarning() {
+      advisorWarned = !advisorWarned;
+      playSound('click');
+      renderPage();
+    }
+
+    // 第 5 頁互動控制
+    function setWindDir(dir) {
+      windDirection = dir;
+      playSound('wind');
+      renderPage();
+      if (dir === 'SE') {
+        showToast('🌬️ 東南風起！', '風向逆轉吹向西北方曹營，周瑜終於放下心中大石，準備發動火攻！');
+      }
+    }
+
+    function toggleNote() {
+      noteOpened = !noteOpened;
+      playSound('click');
+      renderPage();
+      if (noteOpened) {
+        speakCustomText('欲破曹公，宜用火攻；萬事俱備，只欠東風。');
+      }
+    }
+
+    // 第 6 頁互動控制
+    function setFireStage(stage) {
+      fireStage = stage;
+      if (stage === 1 || stage === 2) playSound('fire');
+      if (stage === 3) playSound('drum');
+      renderPage();
+    }
+
+    function togglePostWarTripod() {
+      showPostWarTripod = !showPostWarTripod;
+      playSound('drum');
+      renderPage();
+    }
+
+    // 第 7 頁互動控制
+    function toggleAdvCard(id) {
+      flippedAdvantages[id] = !flippedAdvantages[id];
+      playSound('click');
+      renderPage();
+    }
+
+    function toggleIdiomCard(id) {
+      flippedIdioms[id] = !flippedIdioms[id];
+      playSound('click');
+      renderPage();
+    }
+
+    function answerQuiz(qId, optionIndex) {
+      quizAnswers[qId] = optionIndex;
+      playSound('click');
+      const questions = [
+        { id: 'q1', answer: 1 }, { id: 'q2', answer: 0 }, { id: 'q3', answer: 0 },
+        { id: 'q4', answer: 2 }, { id: 'q5', answer: 0 }
+      ];
+      const score = questions.reduce((acc, item) => acc + (quizAnswers[item.id] === item.answer ? 1 : 0), 0);
+      if (score >= 4 && Object.keys(quizAnswers).length === 5) {
+        setTimeout(() => playSound('fanfare'), 200);
+        showToast('🎉 恭喜過關！', '你已解鎖「赤壁神機妙算小軍師」榮譽獎狀，可在下方輸入姓名並列印喔！');
+      }
+      renderPage();
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      playSound('click');
+      renderPage();
+    }
+
+    // 彈出式提示框 (取代 alert)
+    let toastTimer = null;
+    function showToast(title, text) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastText').textContent = text;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 5200);
+    }
+
+    // 目錄彈窗開關
+    function toggleTocModal() {
+      const modal = document.getElementById('tocModal');
+      if (modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 5. Web Speech API 中文語音朗讀功能
+    // =========================================================================
+    function updateTtsUi(speaking) {
+      isSpeaking = speaking;
+      const btn = document.getElementById('ttsBtn');
+      const icon = document.getElementById('ttsIcon');
+      const label = document.getElementById('ttsLabel');
+      if (speaking) {
+        btn.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+        btn.classList.add('bg-red-600', 'hover:bg-red-500', 'animate-pulse');
+        icon.textContent = '⏹️';
+        label.textContent = '停止朗讀';
+      } else {
+        btn.classList.add('bg-amber-600', 'hover:bg-amber-500');
+        btn.classList.remove('bg-red-600', 'hover:bg-red-500', 'animate-pulse');
+        icon.textContent = '🔊';
+        label.textContent = '朗讀旁白';
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      updateTtsUi(false);
+    }
+
+    function speakCustomText(text, onEndCallback = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('語音功能提示', '您的瀏覽器不支援語音朗讀功能，請直接閱讀畫面文字。');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'zh-TW';
+      utterance.rate = 0.95;
+      utterance.pitch = 1.05;
+
+      const voices = window.speechSynthesis.getVoices();
+      const twVoice = voices.find(v => v.lang.includes('zh-TW')) || voices.find(v => v.lang.includes('zh'));
+      if (twVoice) utterance.voice = twVoice;
+
+      utterance.onstart = () => updateTtsUi(true);
+      utterance.onend = () => {
+        updateTtsUi(false);
+        if (onEndCallback) onEndCallback();
+      };
+      utterance.onerror = () => updateTtsUi(false);
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleSpeech() {
+      if (isSpeaking) {
+        stopSpeech();
+      } else {
+        const page = PAGES[currentPage];
+        speakCustomText(page.narration, () => {
+          if (autoPlay && currentPage < PAGES.length - 1) {
+            setTimeout(() => {
+              nextPage();
+              toggleSpeech();
+            }, 800);
+          }
+        });
+      }
+    }
+
+    function toggleAutoPlay() {
+      autoPlay = !autoPlay;
+      const dot = document.getElementById('autoPlayDot');
+      if (autoPlay) {
+        dot.classList.remove('bg-stone-400');
+        dot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+        showToast('自動翻頁已開啟', '點擊「朗讀旁白」後，每頁朗讀完畢將自動翻至下一頁繼續講故事！');
+      } else {
+        dot.classList.add('bg-stone-400');
+        dot.classList.remove('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+
+    window.onload = () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+      renderPage();
+    };
+  </script>
+</body>
+</html>
