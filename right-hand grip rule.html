@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安培右手定則｜AI互動科學繪本</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FEF9E7;
+      background-image: radial-gradient(#FDE68A 2px, transparent 2px);
+      background-size: 28px 28px;
+      overflow-x: hidden;
+    }
+
+    .font-title {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    /* 電流與磁力線流動動畫 */
+    @keyframes flowForward {
+      to { stroke-dashoffset: -40; }
+    }
+    @keyframes flowBackward {
+      to { stroke-dashoffset: 40; }
+    }
+    @keyframes magFlowCCW {
+      to { stroke-dashoffset: 48; }
+    }
+    @keyframes magFlowCW {
+      to { stroke-dashoffset: -48; }
+    }
+    .anim-flow-forward {
+      stroke-dasharray: 10 10;
+      animation: flowForward 0.85s linear infinite;
+    }
+    .anim-flow-backward {
+      stroke-dasharray: 10 10;
+      animation: flowBackward 0.85s linear infinite;
+    }
+    .anim-mag-ccw {
+      animation: magFlowCCW 1.4s linear infinite;
+    }
+    .anim-mag-cw {
+      animation: magFlowCW 1.4s linear infinite;
+    }
+
+    /* 浮動與進場動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0.25; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-active {
+      display: block;
+      animation: fadeSlideIn 0.3s ease-out forwards;
+    }
+    .page-hidden {
+      display: none;
+    }
+
+    /* 指南針與起重機平滑過渡 */
+    .compass-needle {
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .crane-load {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 彩帶動畫 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(440px) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      animation: confettiFall 2.4s ease-out forwards;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FEF3C7; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 10px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 select-none">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white/95 backdrop-blur-md shadow-md border-b-4 border-amber-300 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 標題 Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToPage(0)">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md text-white font-black text-xl">
+          👍
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-slate-800 tracking-tight leading-none">
+            安培右手定則
+          </h1>
+          <p class="text-[11px] sm:text-xs font-bold text-orange-600 mt-0.5">AI 互動科學繪本・國小六年級自然探險</p>
+        </div>
+      </div>
+
+      <!-- 6 章節快速按鈕 -->
+      <nav id="chapter-nav" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-1 max-w-full">
+        <button data-nav="0" onclick="goToPage(0)" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-orange-500 text-white shadow-sm">封面導言</button>
+        <button data-nav="1" onclick="goToPage(1)" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-amber-100 text-amber-900 hover:bg-amber-200">1. 奧斯特實驗</button>
+        <button data-nav="2" onclick="goToPage(2)" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-amber-100 text-amber-900 hover:bg-amber-200">2. 安培登場</button>
+        <button data-nav="3" onclick="goToPage(3)" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-amber-100 text-amber-900 hover:bg-amber-200">3. 直導線定則</button>
+        <button data-nav="4" onclick="goToPage(4)" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-amber-100 text-amber-900 hover:bg-amber-200">4. 線圈電磁鐵</button>
+        <button data-nav="5" onclick="goToPage(5)" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-amber-100 text-amber-900 hover:bg-amber-200">5. 生活超能力</button>
+        <button data-nav="6" onclick="goToPage(6)" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-amber-100 text-amber-900 hover:bg-amber-200">6. 大師挑戰賽</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要繪本舞台區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+    <div class="bg-white rounded-[2rem] shadow-xl border-4 border-amber-300 overflow-hidden relative">
+
+      <!-- 頂部閱讀進度條 -->
+      <div class="w-full h-2.5 bg-amber-100">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-emerald-400 transition-all duration-500 rounded-r-full" style="width: 14.28%;"></div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- 封面頁：看不見的魔法力場：安培右手定則大冒險                -->
+      <!-- ========================================================= -->
+      <section id="page-0" class="book-page page-active p-4 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block bg-amber-100 text-amber-800 border-2 border-amber-300 font-black text-xs px-3 py-1 rounded-full">
+              🌟 歡迎來到電磁冒險學院
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-800 leading-tight">
+              看不見的魔法力場：<br>
+              <span class="text-orange-600">安培右手定則大冒險！</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-medium">
+              嗨！六年級的科學小探險家！1820 年的歐洲科學界發生了一場轟動全世界的意外發現——「電」竟然能變出「磁力」！而且只要伸出你的<strong>「右手」</strong>，就能一秒看穿看不見的磁場方向喔！
+            </p>
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-2">
+              <div class="font-black text-sky-900 text-sm">🗺️ 繪本冒險章節地圖：</div>
+              <ul class="text-xs sm:text-sm text-sky-800 font-bold space-y-1">
+                <li>🔹 <strong>第 1～2 頁：</strong>1820 年奧斯特與安培的世紀科學接力</li>
+                <li>🔹 <strong>第 3 頁：</strong>第一招！直導線的「右手比讚法」3D 模擬器</li>
+                <li>🔹 <strong>第 4 頁：</strong>第二招！螺旋線圈的「右手抓握法」模擬器</li>
+                <li>🔹 <strong>第 5～6 頁：</strong>電磁起重機、磁浮列車 ＆ 科學家獎狀！</li>
+              </ul>
+            </div>
+            <div class="pt-1">
+              <button onclick="goToPage(1)" class="w-full sm:w-auto px-7 py-4 rounded-2xl font-black text-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-lg transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2">
+                <span>🚀</span> 翻開繪本，開始冒險！
+              </button>
+            </div>
+          </div>
+
+          <!-- 封面頁完整 SVG 電磁實驗插畫 -->
+          <div class="lg:col-span-7">
+            <div class="bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 rounded-3xl p-4 border-4 border-amber-300 shadow-inner">
+              <svg viewBox="0 0 600 400" class="w-full h-auto max-h-[380px] rounded-2xl">
+                <defs>
+                  <radialGradient id="p0-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect x="0" y="0" width="600" height="400" rx="18" fill="#1E1B4B"/>
+                <circle cx="300" cy="200" r="185" fill="url(#p0-glow)" opacity="0.45"/>
+                <ellipse cx="300" cy="210" rx="230" ry="95" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="10 8" opacity="0.75" class="anim-mag-ccw"/>
+                <ellipse cx="300" cy="210" rx="175" ry="68" fill="none" stroke="#A7F3D0" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.85" class="anim-mag-cw"/>
+
+                <!-- 巨大 U 型卡通磁鐵 -->
+                <g transform="translate(155, 85) rotate(-14)">
+                  <path d="M 30 130 L 30 55 A 55 55 0 0 1 140 55 L 140 130 L 106 130 L 106 55 A 21 21 0 0 0 64 55 L 64 130 Z" fill="#EF4444" stroke="#FFFFFF" stroke-width="4"/>
+                  <path d="M 85 0 A 55 55 0 0 1 140 55 L 140 130 L 106 130 L 106 55 A 21 21 0 0 0 85 34 Z" fill="#3B82F6"/>
+                  <rect x="30" y="105" width="34" height="25" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                  <rect x="106" y="105" width="34" height="25" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                  <text x="39" y="123" fill="#DC2626" font-size="16" font-weight="900">N</text>
+                  <text x="116" y="123" fill="#1D4ED8" font-size="16" font-weight="900">S</text>
+                </g>
+
+                <!-- 閃耀金色閃電符號 -->
+                <g transform="translate(365, 65) rotate(12)" class="animate-float">
+                  <polygon points="45,0 10,65 38,65 22,125 80,50 48,50" fill="#FACC15" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+                </g>
+
+                <!-- 中央 AI 助教小安機器人 -->
+                <g transform="translate(230, 145)">
+                  <rect x="30" y="95" width="80" height="72" rx="20" fill="#38BDF8" stroke="#FFFFFF" stroke-width="4"/>
+                  <rect x="46" y="112" width="48" height="32" rx="8" fill="#0F172A"/>
+                  <text x="53" y="133" fill="#4ADE80" font-size="14" font-weight="900">I ➔ B</text>
+                  <rect x="20" y="20" width="100" height="72" rx="24" fill="#F8FAFC" stroke="#38BDF8" stroke-width="4"/>
+                  <line x1="70" y1="2" x2="70" y2="20" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="70" cy="2" r="7" fill="#EF4444"/>
+                  <circle cx="50" cy="52" r="8" fill="#0F172A"/>
+                  <circle cx="90" cy="52" r="8" fill="#0F172A"/>
+                  <circle cx="52" cy="49" r="3" fill="#FFFFFF"/>
+                  <circle cx="92" cy="49" r="3" fill="#FFFFFF"/>
+                  <path d="M 54 70 Q 70 82 86 70" stroke="#F97316" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <g transform="translate(-26, 95)">
+                    <rect x="0" y="18" width="32" height="34" rx="10" fill="#FDE047" stroke="#0F172A" stroke-width="3"/>
+                    <path d="M 10 20 L 10 2 A 7 7 0 0 1 24 2 L 24 20 Z" fill="#FDE047" stroke="#0F172A" stroke-width="3"/>
+                  </g>
+                </g>
+
+                <!-- 底部精緻指南針 -->
+                <g transform="translate(135, 315)">
+                  <circle cx="0" cy="0" r="38" fill="#FFFFFF" stroke="#F59E0B" stroke-width="5"/>
+                  <polygon points="0,-26 -8,0 8,0" fill="#EF4444"/>
+                  <polygon points="0,26 -8,0 8,0" fill="#3B82F6"/>
+                  <circle cx="0" cy="0" r="5" fill="#FACC15"/>
+                  <text x="48" y="6" fill="#FEF08A" font-size="15" font-weight="900">電生磁・磁生力！</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第 1 頁（科學史起點）：1820 年奧斯特課堂大發現              -->
+      <!-- ========================================================= -->
+      <section id="page-1" class="book-page page-hidden p-4 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block bg-sky-100 text-sky-800 border-2 border-sky-300 font-black text-xs px-3 py-1 rounded-full">
+              📜 第 1 頁・1820 年科學史起點
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight">
+              課堂上的驚奇意外：<br>
+              <span class="text-sky-600">奧斯特發現「電流磁效應」！</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-medium">
+              1820 年 4 月，丹麥物理學家<strong>奧斯特 (Ørsted)</strong> 正在大學課堂上示範電池實驗。當他接通銅線的瞬間，驚訝地發現放在電線正下方的<strong>指南針竟然突然轉動了</strong>！過去大家以為「電」和「磁」毫無關係，這個發現揭開了電磁學的序幕！
+            </p>
+
+            <!-- 互動按鈕：重現1820奧斯特實驗 -->
+            <div class="bg-amber-50 border-2 border-amber-300 p-4 rounded-2xl space-y-3">
+              <div class="text-xs font-black text-amber-900">🧪 親自操作 1820 年奧斯特的講桌實驗：</div>
+              <button id="p1-switch-btn" onclick="toggleP1Experiment()"
+                class="w-full py-3.5 px-4 rounded-2xl font-black text-base bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-md transition transform active:scale-95 flex items-center justify-center gap-2">
+                <span id="p1-switch-icon">🔌</span>
+                <span id="p1-switch-text">按下「接通電池開關」看看！</span>
+              </button>
+              <p id="p1-feedback" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">
+                目前開關斷開，導線沒有電流，指南針安靜地指向北方。
+              </p>
+            </div>
+          </div>
+
+          <!-- 第 1 頁完整 SVG 奧斯特課堂實驗場景 -->
+          <div class="lg:col-span-7">
+            <div class="bg-gradient-to-b from-slate-800 to-amber-900 rounded-3xl p-4 border-4 border-sky-300 shadow-inner">
+              <svg viewBox="0 0 600 400" class="w-full h-auto max-h-[380px] rounded-2xl">
+                <rect x="0" y="0" width="600" height="400" fill="#1E293B"/>
+                <!-- 哥本哈根大學講堂黑板 -->
+                <rect x="25" y="20" width="355" height="145" rx="12" fill="#065F46" stroke="#D97706" stroke-width="5"/>
+                <text x="45" y="54" fill="#FEF08A" font-size="16" font-weight="900">1820 年 4 月・丹麥哥本哈根大學</text>
+                <text x="45" y="84" fill="#FFFFFF" font-size="13.5" font-weight="bold">• 實驗器材：伏打電池、銅導線、指南針</text>
+                <text x="45" y="112" fill="#A7F3D0" font-size="13.5" font-weight="bold">• 驚人現象：通電瞬間，磁針偏轉了！</text>
+                <text x="45" y="140" fill="#FDE047" font-size="13" font-weight="bold">⚡ 結論：電流周圍會產生磁場！</text>
+
+                <!-- 右側丹麥科學家奧斯特插畫 -->
+                <g transform="translate(400, 22)">
+                  <rect x="0" y="0" width="175" height="168" rx="20" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/>
+                  <text x="18" y="26" fill="#92400E" font-size="13" font-weight="900">丹麥科學家・奧斯特</text>
+                  <path d="M 42 165 C 42 114, 134 114, 134 165 Z" fill="#334155"/>
+                  <polygon points="88,118 76,154 100,154" fill="#FFFFFF"/>
+                  <circle cx="88" cy="78" r="28" fill="#FDE68A"/>
+                  <path d="M 60 72 Q 88 42 116 72" fill="#94A3B8"/>
+                  <circle cx="79" cy="76" r="3.5" fill="#0F172A"/>
+                  <circle cx="97" cy="76" r="3.5" fill="#0F172A"/>
+                  <circle cx="88" cy="91" r="4.5" fill="#DC2626"/>
+                  <text x="122" y="64" fill="#EF4444" font-size="22" font-weight="900">!</text>
+                </g>
+
+                <!-- 實驗木桌 -->
+                <rect x="0" y="280" width="600" height="120" fill="#B45309"/>
+                <rect x="0" y="280" width="600" height="12" fill="#D97706"/>
+
+                <!-- 伏打電池組 -->
+                <g transform="translate(55, 215)">
+                  <rect x="0" y="12" width="85" height="62" rx="10" fill="#334155" stroke="#94A3B8" stroke-width="3"/>
+                  <rect x="14" y="2" width="18" height="12" rx="3" fill="#EF4444"/>
+                  <rect x="53" y="2" width="18" height="12" rx="3" fill="#3B82F6"/>
+                  <text x="24" y="46" fill="#FDE047" font-size="15" font-weight="900">電池</text>
+                  <text x="18" y="64" fill="#FCA5A5" font-size="14" font-weight="900">+</text>
+                  <text x="58" y="64" fill="#93C5FD" font-size="16" font-weight="900">−</text>
+                </g>
+
+                <!-- 支架與銅導線 -->
+                <rect x="255" y="198" width="10" height="82" fill="#64748B"/>
+                <rect x="495" y="198" width="10" height="82" fill="#64748B"/>
+                <path d="M 78 217 L 78 198 L 520 198 L 520 264 L 120 264 L 120 217" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linejoin="round"/>
+
+                <!-- 通電時的電流流動特效 -->
+                <g id="p1-current-layer" style="display: none;">
+                  <path d="M 78 217 L 78 198 L 520 198 L 520 264 L 120 264 L 120 217" fill="none" stroke="#FEF08A" stroke-width="4" class="anim-flow-forward"/>
+                  <ellipse cx="380" cy="198" rx="95" ry="22" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6 5" class="anim-mag-ccw"/>
+                  <text x="315" y="170" fill="#38BDF8" font-size="14" font-weight="900">⚡ 電流產生磁場，推動指南針！</text>
+                </g>
+
+                <!-- 導線下方指南針 -->
+                <g transform="translate(380, 282)">
+                  <ellipse cx="0" cy="12" rx="64" ry="28" fill="#E2E8F0" stroke="#475569" stroke-width="4"/>
+                  <ellipse cx="0" cy="9" rx="52" ry="22" fill="#FFFFFF"/>
+                  <g id="p1-needle" transform="translate(0, 9) rotate(0)" class="compass-needle">
+                    <polygon points="0,-24 -8,0 8,0" fill="#EF4444"/>
+                    <polygon points="0,24 -8,0 8,0" fill="#3B82F6"/>
+                    <circle cx="0" cy="0" r="4" fill="#FACC15" stroke="#0F172A" stroke-width="1.5"/>
+                  </g>
+                  <text id="p1-compass-label" x="-48" y="56" fill="#FEF08A" font-size="13" font-weight="900">🧭 指南針原本指北</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第 2 頁（安培登場）：黑板公式與立體右手比讚插畫            -->
+      <!-- ========================================================= -->
+      <section id="page-2" class="book-page page-hidden p-4 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block bg-indigo-100 text-indigo-800 border-2 border-indigo-300 font-black text-xs px-3 py-1 rounded-full">
+              🇫🇷 第 2 頁・科學史接力：安培登場！
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight">
+              神速破解方向密碼：<br>
+              <span class="text-indigo-600">安培提出「右手定則」！</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-medium">
+              消息傳到法國巴黎後，數學與物理天才<strong>安培 (Ampère)</strong> 立刻展開一連串精密實驗！短短幾週內，他不僅發現兩條平行電流會互相吸引或排斥，更發明了超好記的<strong>「安培右手定則」</strong>，讓全世界學生只要伸出右手就能判斷磁場方向！
+            </p>
+            <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 space-y-2">
+              <div class="font-black text-indigo-900 text-sm">🏅 科學小百科：安培的榮耀</div>
+              <p class="text-xs sm:text-sm text-indigo-800 font-bold leading-relaxed">
+                為了紀念安培的偉大貢獻，科學界特別把測量<strong>「電流大小」的國際單位命名為「安培 (Ampere，簡寫 A)」</strong>！你家吹風機、手機充電器上寫的「2A」，就是以他命名的喔！
+              </p>
+            </div>
+          </div>
+
+          <!-- 第 2 頁完整 SVG 安培黑板公式與立體右手比讚插畫 -->
+          <div class="lg:col-span-7">
+            <div class="bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 rounded-3xl p-4 border-4 border-amber-300 shadow-inner">
+              <svg viewBox="0 0 600 400" class="w-full h-auto max-h-[380px] rounded-2xl">
+                <defs>
+                  <linearGradient id="p2-hand-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FED7AA"/>
+                    <stop offset="65%" stop-color="#FDBA74"/>
+                    <stop offset="100%" stop-color="#FB923C"/>
+                  </linearGradient>
+                </defs>
+                <!-- 巴黎科學院大黑板 -->
+                <rect x="14" y="14" width="572" height="372" rx="16" fill="#064E3B" stroke="#D97706" stroke-width="6"/>
+                <rect x="26" y="26" width="548" height="348" rx="10" fill="none" stroke="#A7F3D0" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.4"/>
+
+                <!-- 黑板粉筆標題與公式 -->
+                <text x="44" y="64" fill="#FEF08A" font-size="20" font-weight="900">1820 年 9 月・法國巴黎科學院</text>
+                <line x1="44" y1="76" x2="365" y2="76" stroke="#FEF08A" stroke-width="2" opacity="0.6"/>
+                <text x="44" y="110" fill="#FFFFFF" font-size="16" font-weight="900">安培右手定則（雙重口訣）：</text>
+                <rect x="44" y="124" width="320" height="58" rx="12" fill="#065F46" stroke="#34D399" stroke-width="2"/>
+                <text x="58" y="148" fill="#A7F3D0" font-size="14" font-weight="900">1️⃣ 直導線：大拇指 ＝ 電流方向 (I)</text>
+                <text x="58" y="170" fill="#7DD3FC" font-size="14" font-weight="900">　 　　　　四指環繞 ＝ 磁場方向 (B)</text>
+
+                <rect x="44" y="194" width="320" height="58" rx="12" fill="#065F46" stroke="#FBBF24" stroke-width="2"/>
+                <text x="58" y="218" fill="#FDE047" font-size="14" font-weight="900">2️⃣ 螺旋線圈：四指彎曲 ＝ 電流方向 (I)</text>
+                <text x="58" y="240" fill="#FCA5A5" font-size="14" font-weight="900">　 　　　　　大拇指 ＝ 磁鐵 N 極</text>
+
+                <!-- 左下安培肖像卡片 -->
+                <g transform="translate(44, 266)">
+                  <rect x="0" y="0" width="320" height="92" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="3"/>
+                  <circle cx="48" cy="46" r="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+                  <circle cx="48" cy="40" r="18" fill="#FDE68A"/>
+                  <path d="M 30 34 Q 48 16 66 34" fill="#475569"/>
+                  <circle cx="42" cy="39" r="2.5" fill="#0F172A"/>
+                  <circle cx="54" cy="39" r="2.5" fill="#0F172A"/>
+                  <path d="M 42 48 Q 48 53 54 48" stroke="#92400E" stroke-width="2" fill="none"/>
+                  <path d="M 24 76 C 24 58, 72 58, 72 76 Z" fill="#1D4ED8"/>
+                  <text x="95" y="34" fill="#1E3A8A" font-size="15" font-weight="900">安德烈-馬里・安培 (1775–1836)</text>
+                  <text x="95" y="56" fill="#334155" font-size="12.5" font-weight="bold">「只要伸出右手，人人都能看見</text>
+                  <text x="95" y="75" fill="#334155" font-size="12.5" font-weight="bold">　電流周圍隱藏的磁力線！」</text>
+                </g>
+
+                <!-- 右側立體右手比讚大插畫（含側面大拇指指甲與四指指甲） -->
+                <g transform="translate(465, 195)">
+                  <!-- 環繞磁力線光環 -->
+                  <ellipse cx="0" cy="20" rx="92" ry="32" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="10 8" class="anim-mag-ccw"/>
+                  <polygon points="48,48 30,40 32,57" fill="#38BDF8"/>
+                  <!-- 垂直電流導線 -->
+                  <rect x="-9" y="-135" width="18" height="270" rx="9" fill="#FACC15" stroke="#78350F" stroke-width="2.5"/>
+                  <line x1="0" y1="125" x2="0" y2="-120" stroke="#EF4444" stroke-width="5" class="anim-flow-forward"/>
+                  <polygon points="0,-145 -12,-122 12,-122" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.5"/>
+
+                  <!-- 立體右手比讚 -->
+                  <rect x="-16" y="-12" width="44" height="62" rx="16" fill="url(#p2-hand-skin)" stroke="#7C2D12" stroke-width="2.5"/>
+                  <!-- 大拇指（朝上，明確露出側面指甲） -->
+                  <path d="M -13 -8 L -13 -68 A 13 13 0 0 1 13 -68 L 13 -8 Z" fill="url(#p2-hand-skin)" stroke="#7C2D12" stroke-width="2.5"/>
+                  <!-- 大拇指側面指甲蓋 -->
+                  <path d="M -12 -68 C -12 -79, -2 -79, -2 -68 L -2 -55 C -2 -51, -12 -51, -12 -55 Z" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.4"/>
+                  <!-- 指關節紋 -->
+                  <line x1="-2" y1="-34" x2="9" y2="-34" stroke="#C2410C" stroke-width="1.5" opacity="0.6"/>
+                  <!-- 四根包覆手指 -->
+                  <rect x="-20" y="-8" width="50" height="14" rx="7" fill="url(#p2-hand-skin)" stroke="#7C2D12" stroke-width="2.2"/>
+                  <rect x="18" y="-5.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+                  <rect x="-22" y="7" width="54" height="14" rx="7" fill="url(#p2-hand-skin)" stroke="#7C2D12" stroke-width="2.2"/>
+                  <rect x="20" y="9.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+                  <rect x="-20" y="22" width="50" height="14" rx="7" fill="url(#p2-hand-skin)" stroke="#7C2D12" stroke-width="2.2"/>
+                  <rect x="18" y="24.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+                  <rect x="-16" y="37" width="44" height="13" rx="6.5" fill="url(#p2-hand-skin)" stroke="#7C2D12" stroke-width="2.2"/>
+                  <rect x="16" y="39" width="8.5" height="8.5" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+
+                  <rect x="-65" y="142" width="130" height="28" rx="10" fill="#FEF08A"/>
+                  <text x="0" y="161" text-anchor="middle" fill="#78350F" font-size="13" font-weight="900">右手比讚・秒懂方向！</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第 3 頁：第一招！直導線的右手比讚法（重點精修版）          -->
+      <!-- 1. 修正前後半圓弧磁力線流動動畫方向，100%符合真實物理      -->
+      <!-- 2. 大拇指明確露出側面指甲 (thumbnail) 與指節紋路           -->
+      <!-- ========================================================= -->
+      <section id="page-3" class="book-page page-hidden p-4 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block bg-orange-100 text-orange-800 border-2 border-orange-300 font-black text-xs px-3 py-1 rounded-full">
+              👍 第 3 頁・第一招：直導線定則
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              直導線的<span class="text-orange-600">右手比讚法</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base font-medium leading-relaxed">
+              遇到一根筆直的電線時，請伸出你的<strong>右手</strong>比出「讚 👍」握住電線：
+            </p>
+
+            <!-- 兩大口訣卡片 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-red-50 border-2 border-red-300 p-3 rounded-2xl">
+                <div class="text-xs font-black text-red-600">👍 大拇指指向</div>
+                <div class="text-lg font-black text-red-800 mt-0.5">電流方向 (I)</div>
+                <div class="text-xs text-red-700 mt-1">由正極 (+) 流向負極 (-)</div>
+              </div>
+              <div class="bg-sky-50 border-2 border-sky-300 p-3 rounded-2xl">
+                <div class="text-xs font-black text-sky-600">✊ 四指彎曲方向</div>
+                <div class="text-lg font-black text-sky-800 mt-0.5">磁場方向 (B)</div>
+                <div class="text-xs text-sky-700 mt-1">就是指南針 N 極偏轉方向！</div>
+              </div>
+            </div>
+
+            <!-- 互動控制器 -->
+            <div class="bg-slate-100 p-3.5 rounded-3xl border-2 border-slate-200 space-y-2.5">
+              <div class="text-xs font-black text-slate-600 text-center">🎮 互動模擬器：切換導線上的電流方向</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="p3-btn-up" onclick="setP3Current('up')"
+                  class="py-3 px-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition bg-red-500 text-white shadow-md ring-4 ring-red-200">
+                  <span>⬆️</span> 電流向上流
+                </button>
+                <button id="p3-btn-down" onclick="setP3Current('down')"
+                  class="py-3 px-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition bg-white text-slate-700 hover:bg-red-50 border border-slate-300">
+                  <span>⬇️</span> 電流向下流
+                </button>
+              </div>
+            </div>
+
+            <div id="p3-explain-box" class="bg-amber-50 border-2 border-amber-300 p-3.5 rounded-2xl text-xs sm:text-sm font-bold text-amber-950 leading-relaxed">
+              👀 <strong>觀察重點：</strong>現在大拇指朝「上」，從上方俯視，四根手指是<strong>逆時針</strong>環繞；在導線<strong>正前方</strong>的磁場由左往右流動（➔），小指南針 N 極就指向右邊！
+            </div>
+          </div>
+
+          <!-- 第 3 頁完整獨立 SVG 舞台（精修磁力線前後流動方向 ＋ 大拇指側面指甲） -->
+          <div class="lg:col-span-7">
+            <div class="bg-gradient-to-b from-sky-100 via-white to-amber-50 rounded-3xl p-4 border-4 border-orange-200 shadow-inner">
+              <svg id="p3-svg" viewBox="0 0 560 400" class="w-full h-auto max-h-[380px] rounded-2xl">
+                <defs>
+                  <linearGradient id="p3-wire-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#D97706"/>
+                    <stop offset="35%" stop-color="#FDE047"/>
+                    <stop offset="70%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#B45309"/>
+                  </linearGradient>
+                  <linearGradient id="p3-skin-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FED7AA"/>
+                    <stop offset="65%" stop-color="#FDBA74"/>
+                    <stop offset="100%" stop-color="#FB923C"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- 背景網格裝飾 -->
+                <rect x="0" y="0" width="560" height="400" rx="18" fill="#F8FAFC"/>
+                <circle cx="280" cy="195" r="168" fill="#EFF6FF" opacity="0.8"/>
+
+                <!-- 圖層 1：水平磁力線「後半圈」（路徑由左 x=135 畫到右 x=425） -->
+                <!-- 電流向上（逆時針）：後方由右往左流動（←），故使用 anim-flow-backward -->
+                <!-- 電流向下（順時針）：後方由左往右流動（→），切換為 anim-flow-forward -->
+                <path id="p3-mag-back-1" d="M 135 195 A 145 45 0 0 1 425 195" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="10 8" class="anim-flow-backward"/>
+                <path id="p3-mag-back-2" d="M 180 195 A 100 30 0 0 1 380 195" fill="none" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="8 8" class="anim-flow-backward"/>
+
+                <!-- 圖層 2：中央垂直立體銅導線 -->
+                <rect x="269" y="22" width="22" height="280" rx="11" fill="url(#p3-wire-grad)" stroke="#78350F" stroke-width="2.5"/>
+
+                <!-- 圖層 3A：電流向上 (UP) 專屬動畫與高精細右手比讚 -->
+                <g id="p3-group-up" style="display: block;">
+                  <!-- 導線上向上流動的發光電流粒子 -->
+                  <line x1="280" y1="292" x2="280" y2="34" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round" class="anim-flow-forward"/>
+                  <!-- 頂端與底端紅色大箭頭 (向上) -->
+                  <polygon points="280,18 267,42 293,42" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <polygon points="280,256 269,276 291,276" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <rect x="302" y="26" width="142" height="32" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+                  <text x="314" y="47" fill="#DC2626" font-size="15" font-weight="900">電流 I 向上 ⬆</text>
+
+                  <!-- 右手握住導線（大拇指朝上，清楚露出側面指甲與指節紋） -->
+                  <g transform="translate(280, 175)">
+                    <!-- 手掌後方部分 -->
+                    <rect x="-18" y="-12" width="46" height="60" rx="16" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.5"/>
+                    <!-- 豎起的大拇指（向上） -->
+                    <path d="M -14 -8 L -14 -64 A 13 13 0 0 1 12 -64 L 12 -8 Z" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.5"/>
+                    <!-- 大拇指左側明確露出的圓潤側面指甲（Thumbnail） -->
+                    <path d="M -13 -64 C -13 -75, -2.5 -75, -2.5 -64 L -2.5 -51 C -2.5 -47, -13 -47, -13 -51 Z"
+                          fill="#FFF7ED" stroke="#9A3412" stroke-width="1.5"/>
+                    <!-- 大拇指指甲月牙高光 -->
+                    <path d="M -11 -52 Q -7.5 -55 -4 -52" fill="none" stroke="#FDBA74" stroke-width="1.2"/>
+                    <!-- 大拇指關節紋路 -->
+                    <line x1="-1" y1="-32" x2="10" y2="-32" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+                    <line x1="1" y1="-28" x2="9" y2="-28" stroke="#C2410C" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+
+                    <!-- 手腕向右延伸 -->
+                    <path d="M 25 2 L 96 12 L 96 52 L 25 44 Z" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.5"/>
+                    <!-- 四根手指從導線左側繞到前方（指尖朝右 →，含指甲蓋） -->
+                    <g>
+                      <rect x="-21" y="-9" width="52" height="14" rx="7" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.2"/>
+                      <rect x="19" y="-6.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+
+                      <rect x="-23" y="6" width="56" height="14" rx="7" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.2"/>
+                      <rect x="21" y="8.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+
+                      <rect x="-21" y="21" width="52" height="14" rx="7" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.2"/>
+                      <rect x="19" y="23.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+
+                      <rect x="-17" y="36" width="45" height="13" rx="6.5" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.2"/>
+                      <rect x="16" y="38" width="8.5" height="8.5" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+                    </g>
+                  </g>
+
+                  <!-- 磁場方向箭頭（逆時針俯視：前方由左往右 ➔，後方由右往左 ⬅） -->
+                  <polygon points="354,235 334,224 336,245" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.2"/>
+                  <polygon points="228,222 208,211 210,232" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.2"/>
+                  <polygon points="210,155 230,144 228,165" fill="#38BDF8"/>
+                  <rect x="24" y="136" width="182" height="54" rx="14" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+                  <text x="36" y="159" fill="#0369A1" font-size="14" font-weight="900">俯視：逆時針環繞</text>
+                  <text x="36" y="179" fill="#0284C7" font-size="12.5" font-weight="bold">(前方磁力線由左向右 ➔)</text>
+                </g>
+
+                <!-- 圖層 3B：電流向下 (DOWN) 專屬動畫與高精細右手倒讚 -->
+                <g id="p3-group-down" style="display: none;">
+                  <!-- 導線上向下流動的發光電流粒子 -->
+                  <line x1="280" y1="34" x2="280" y2="292" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round" class="anim-flow-forward"/>
+                  <!-- 頂端與底端紅色大箭頭 (向下) -->
+                  <polygon points="280,298 267,274 293,274" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <polygon points="280,74 269,54 291,54" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <rect x="302" y="48" width="142" height="32" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+                  <text x="314" y="69" fill="#DC2626" font-size="15" font-weight="900">電流 I 向下 ⬇</text>
+
+                  <!-- 右手握住導線（大拇指朝下，明確露出側面指甲與指節紋） -->
+                  <g transform="translate(280, 175)">
+                    <!-- 手掌與手腕 -->
+                    <rect x="-26" y="-44" width="46" height="60" rx="16" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.5"/>
+                    <path d="M 18 -38 L 96 -30 L 96 10 L 18 4 Z" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.5"/>
+                    <!-- 朝下的大拇指 -->
+                    <path d="M -11 10 L -11 66 A 13 13 0 0 0 15 66 L 15 10 Z" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.5"/>
+                    <!-- 朝下大拇指左側明確露出的圓潤側面指甲（Thumbnail） -->
+                    <path d="M -10 66 C -10 77, 0.5 77, 0.5 66 L 0.5 53 C 0.5 49, -10 49, -10 53 Z"
+                          fill="#FFF7ED" stroke="#9A3412" stroke-width="1.5"/>
+                    <!-- 大拇指指甲月牙高光 -->
+                    <path d="M -8 54 Q -4.5 57 -1 54" fill="none" stroke="#FDBA74" stroke-width="1.2"/>
+                    <!-- 大拇指關節紋路 -->
+                    <line x1="2" y1="34" x2="13" y2="34" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+                    <line x1="4" y1="30" x2="12" y2="30" stroke="#C2410C" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+
+                    <!-- 四根手指包覆導線前方（指尖朝左 ←，含指甲蓋） -->
+                    <g>
+                      <rect x="-28" y="-43" width="46" height="13" rx="6.5" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.2"/>
+                      <rect x="-25" y="-41" width="8.5" height="8.5" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+
+                      <rect x="-32" y="-28" width="52" height="14" rx="7" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.2"/>
+                      <rect x="-29" y="-25.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+
+                      <rect x="-32" y="-13" width="52" height="14" rx="7" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.2"/>
+                      <rect x="-29" y="-10.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+
+                      <rect x="-30" y="2" width="48" height="14" rx="7" fill="url(#p3-skin-grad)" stroke="#7C2D12" stroke-width="2.2"/>
+                      <rect x="-27" y="4.5" width="9" height="9" rx="3.5" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.2"/>
+                    </g>
+                  </g>
+
+                  <!-- 磁場方向箭頭（順時針俯視：前方由右往左 ⬅，後方由左往右 ➔） -->
+                  <polygon points="206,235 226,224 224,245" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.2"/>
+                  <polygon points="332,222 352,211 350,232" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.2"/>
+                  <polygon points="350,155 330,144 332,165" fill="#38BDF8"/>
+                  <rect x="24" y="136" width="182" height="54" rx="14" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="2"/>
+                  <text x="36" y="159" fill="#0369A1" font-size="14" font-weight="900">俯視：順時針環繞</text>
+                  <text x="36" y="179" fill="#0284C7" font-size="12.5" font-weight="bold">(前方磁力線由右向左 ⬅)</text>
+                </g>
+
+                <!-- 圖層 4：水平磁力線「前半圈」（路徑由左 x=135 畫到右 x=425） -->
+                <!-- 電流向上（逆時針）：前方由左往右流動（→），故使用 anim-flow-forward -->
+                <!-- 電流向下（順時針）：前方由右往左流動（←），切換為 anim-flow-backward -->
+                <path id="p3-mag-front-1" d="M 135 195 A 145 45 0 0 0 425 195" fill="none" stroke="#0284C7" stroke-width="4" stroke-dasharray="12 8" class="anim-flow-forward"/>
+                <path id="p3-mag-front-2" d="M 180 195 A 100 30 0 0 0 380 195" fill="none" stroke="#0EA5E9" stroke-width="3.5" stroke-dasharray="10 8" class="anim-flow-forward"/>
+
+                <!-- 圖層 5：導線正前方的小指南針指示卡 -->
+                <g transform="translate(280, 344)">
+                  <rect x="-150" y="-32" width="300" height="64" rx="18" fill="#FFFFFF" stroke="#0284C7" stroke-width="3.5"/>
+                  <text x="-130" y="-6" fill="#334155" font-size="13" font-weight="900">導線正前方的小指南針：</text>
+                  <text id="p3-compass-text" x="-130" y="16" fill="#0284C7" font-size="14" font-weight="900">紅色 N 極指向右方 ➔</text>
+                  <g transform="translate(110, 0)">
+                    <circle cx="0" cy="0" r="23" fill="#F1F5F9" stroke="#64748B" stroke-width="2.5"/>
+                    <g id="p3-compass-needle" transform="rotate(90)" class="compass-needle">
+                      <polygon points="0,-18 -6,0 6,0" fill="#EF4444"/>
+                      <polygon points="0,18 -6,0 6,0" fill="#3B82F6"/>
+                      <circle cx="0" cy="0" r="3" fill="#FACC15"/>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第 4 頁：第二招！螺旋線圈（電磁鐵）的右手抓握法            -->
+      <!-- ========================================================= -->
+      <section id="page-4" class="book-page page-hidden p-4 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block bg-emerald-100 text-emerald-800 border-2 border-emerald-300 font-black text-xs px-3 py-1 rounded-full">
+              ✊ 第 4 頁・第二招：螺旋線圈（電磁鐵）
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              線圈的<span class="text-emerald-600">右手抓握法</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base font-medium leading-relaxed">
+              把電線繞成一圈一圈的<strong>「螺旋線圈」</strong>，就變成了電磁鐵！伸出右手握住線圈：
+            </p>
+
+            <!-- 兩大口訣圖卡 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-amber-50 border-2 border-amber-300 p-3 rounded-2xl">
+                <div class="text-xs font-black text-amber-700">✊ 四指彎曲順著</div>
+                <div class="text-lg font-black text-amber-900 mt-0.5">電流方向 (I)</div>
+                <div class="text-xs text-amber-800 mt-1">手指順著線圈正面箭頭抓握</div>
+              </div>
+              <div class="bg-red-50 border-2 border-red-300 p-3 rounded-2xl">
+                <div class="text-xs font-black text-red-600">👍 大拇指指向</div>
+                <div class="text-lg font-black text-red-800 mt-0.5">磁場 N 極</div>
+                <div class="text-xs text-red-700 mt-1">另一端就是 S 極喔！</div>
+              </div>
+            </div>
+
+            <!-- 切換電池正負極按鈕 -->
+            <div class="bg-slate-100 p-3.5 rounded-3xl border-2 border-slate-200 space-y-2.5">
+              <div class="text-xs font-black text-slate-600 text-center">🔋 互動模擬器：把電池反過來裝試試看！</div>
+              <button id="p4-toggle-btn" onclick="toggleP4Polarity()"
+                class="w-full py-3.5 px-4 rounded-2xl font-black text-base bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-md transition transform active:scale-95 flex items-center justify-center gap-2">
+                <span>🔄</span>
+                <span id="p4-btn-label">切換電池正負極（目前：左正 ＋ ／ 右負 －）</span>
+              </button>
+            </div>
+
+            <div id="p4-explain-box" class="bg-sky-50 border-2 border-sky-300 p-3.5 rounded-2xl text-xs sm:text-sm font-bold text-sky-950 leading-relaxed">
+              🧲 <strong>物理追蹤（左正右負・標準圖）：</strong><br>
+              電流從左側正極（＋）向上流入鐵芯後方、再從<strong>線圈正面「向下（↓）」</strong>繞過，最後由右側流回負極（－）。伸出右手四指從上方握下來順著電流方向，<strong>大拇指明確指向右端（N 極）</strong>！
+            </div>
+          </div>
+
+          <!-- 第 4 頁完整獨立 SVG 舞台 -->
+          <div class="lg:col-span-7">
+            <div class="bg-gradient-to-b from-sky-100 via-blue-50 to-sky-100 rounded-3xl p-4 border-4 border-sky-300 shadow-inner">
+              <svg id="p4-svg" viewBox="0 0 640 400" class="w-full h-auto max-h-[380px] rounded-2xl">
+                <defs>
+                  <linearGradient id="p4-cylinder-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#9CA3AF"/>
+                    <stop offset="22%" stop-color="#E5E7EB"/>
+                    <stop offset="65%" stop-color="#9CA3AF"/>
+                    <stop offset="100%" stop-color="#6B7280"/>
+                  </linearGradient>
+                  <linearGradient id="p4-hand-solid" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FED7AA"/>
+                    <stop offset="70%" stop-color="#FDBA74"/>
+                    <stop offset="100%" stop-color="#FB923C"/>
+                  </linearGradient>
+                  <linearGradient id="p4-batt-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#6B7280"/>
+                    <stop offset="25%" stop-color="#4B5563"/>
+                    <stop offset="100%" stop-color="#1F2937"/>
+                  </linearGradient>
+                </defs>
+
+                <rect x="0" y="0" width="640" height="400" rx="18" fill="#E0F2FE" opacity="0.65"/>
+
+                <!-- 狀態 A（預設標準版）：左正（＋）／右負（－） -->
+                <g id="p4-mode-left-pos" style="display: block;">
+                  <g transform="translate(320, 32)">
+                    <rect x="-185" y="-19" width="370" height="38" rx="12" fill="#0284C7" stroke="#0369A1" stroke-width="2.5"/>
+                    <text x="0" y="6" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900" letter-spacing="0.5">
+                      ⬅ 內部磁力線由左(S)指向大拇指(N)
+                    </text>
+                  </g>
+
+                  <!-- 三層藍色虛線橢圓磁力線（外部由右N出發繞回左S） -->
+                  <g fill="none" stroke="#0284C7" stroke-linecap="round">
+                    <rect x="95" y="72" width="450" height="222" rx="111" stroke-width="2.5" stroke-dasharray="10 8" class="anim-mag-ccw"/>
+                    <rect x="115" y="88" width="410" height="190" rx="95" stroke-width="2.5" stroke-dasharray="10 8" class="anim-mag-ccw"/>
+                    <rect x="135" y="104" width="370" height="158" rx="79" stroke-width="2.5" stroke-dasharray="10 8" class="anim-mag-ccw"/>
+                  </g>
+                  <polygon points="306,72 322,65 322,79" fill="#0284C7"/>
+                  <polygon points="306,294 322,287 322,301" fill="#0284C7"/>
+
+                  <!-- 左側藍色 S 極圓章 -->
+                  <g transform="translate(68, 182)">
+                    <circle cx="0" cy="0" r="24" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3.5"/>
+                    <text x="0" y="9" text-anchor="middle" fill="#1D4ED8" font-size="25" font-weight="900">S</text>
+                  </g>
+
+                  <!-- 右側紅色 N 極圓章 -->
+                  <g transform="translate(572, 182)">
+                    <circle cx="0" cy="0" r="24" fill="#FFFFFF" stroke="#DC2626" stroke-width="3.5"/>
+                    <text x="0" y="9" text-anchor="middle" fill="#DC2626" font-size="25" font-weight="900">N</text>
+                  </g>
+
+                  <!-- 圖層 1：線圈「後半圈」 -->
+                  <g stroke="#1E293B" stroke-width="10" fill="none" stroke-linecap="round">
+                    <path d="M 186 142 C 186 112, 224 112, 224 142"/>
+                    <path d="M 226 142 C 226 112, 264 112, 264 142"/>
+                    <path d="M 266 142 C 266 112, 304 112, 304 142"/>
+                    <path d="M 306 142 C 306 112, 344 112, 344 142"/>
+                    <path d="M 346 142 C 346 112, 384 112, 384 142"/>
+                    <path d="M 386 142 C 386 112, 424 112, 424 142"/>
+                    <path d="M 426 142 C 426 112, 464 112, 464 142"/>
+                    <path d="M 212 222 C 212 246, 240 246, 240 222"/>
+                    <path d="M 252 222 C 252 246, 280 246, 280 222"/>
+                    <path d="M 292 222 C 292 246, 320 246, 320 222"/>
+                    <path d="M 332 222 C 332 246, 360 246, 360 222"/>
+                    <path d="M 372 222 C 372 246, 400 246, 400 222"/>
+                    <path d="M 412 222 C 412 246, 440 246, 440 222"/>
+                  </g>
+                  <g stroke="#FACC15" stroke-width="6.5" fill="none" stroke-linecap="round">
+                    <path d="M 186 142 C 186 112, 224 112, 224 142"/>
+                    <path d="M 226 142 C 226 112, 264 112, 264 142"/>
+                    <path d="M 266 142 C 266 112, 304 112, 304 142"/>
+                    <path d="M 306 142 C 306 112, 344 112, 344 142"/>
+                    <path d="M 346 142 C 346 112, 384 112, 384 142"/>
+                    <path d="M 386 142 C 386 112, 424 112, 424 142"/>
+                    <path d="M 426 142 C 426 112, 464 112, 464 142"/>
+                    <path d="M 212 222 C 212 246, 240 246, 240 222"/>
+                    <path d="M 252 222 C 252 246, 280 246, 280 222"/>
+                    <path d="M 292 222 C 292 246, 320 246, 320 222"/>
+                    <path d="M 332 222 C 332 246, 360 246, 360 222"/>
+                    <path d="M 372 222 C 372 246, 400 246, 400 222"/>
+                    <path d="M 412 222 C 412 246, 440 246, 440 222"/>
+                  </g>
+
+                  <!-- 圖層 2：3D 灰色圓柱軟鐵芯 -->
+                  <g>
+                    <rect x="168" y="142" width="294" height="80" fill="url(#p4-cylinder-grad)" stroke="#1E293B" stroke-width="2.5"/>
+                    <ellipse cx="168" cy="182" rx="13" ry="40" fill="#9CA3AF" stroke="#1E293B" stroke-width="2.5"/>
+                    <path d="M 462 142 A 13 40 0 0 1 462 222" fill="url(#p4-cylinder-grad)" stroke="#1E293B" stroke-width="2.5"/>
+                  </g>
+
+                  <!-- 圖層 3：右手手掌、四指與大拇指指紋細節 -->
+                  <g>
+                    <path d="M 378 222 C 382 238, 405 240, 412 222 Z" fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.2"/>
+                    <path d="M 412 222 C 418 242, 442 242, 448 222 Z" fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.2"/>
+
+                    <path d="M 315 118
+                             C 330 88, 428 84, 446 112
+                             C 456 128, 458 148, 466 154
+                             C 478 158, 502 142, 526 144
+                             C 548 146, 554 174, 534 184
+                             C 512 194, 488 196, 472 212
+                             C 462 222, 442 224, 420 222
+                             L 320 185 Z"
+                          fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+
+                    <g transform="translate(522, 163) rotate(-8)" fill="none" stroke="#B45309" stroke-width="1" opacity="0.55">
+                      <ellipse cx="0" cy="0" rx="17" ry="11"/>
+                      <ellipse cx="0" cy="0" rx="13.5" ry="8.5"/>
+                      <ellipse cx="0" cy="0" rx="10" ry="6"/>
+                      <ellipse cx="0" cy="0" rx="6.5" ry="4"/>
+                      <ellipse cx="0" cy="0" rx="3" ry="1.8"/>
+                    </g>
+
+                    <!-- 小指 -->
+                    <g>
+                      <path d="M 304 142 C 304 102, 334 102, 334 138 L 334 182 C 334 196, 304 196, 304 182 Z"
+                            fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.3"/>
+                      <rect x="309" y="172" width="20" height="15" rx="6" fill="#FFEDD5" stroke="#7C2D12" stroke-width="1.3"/>
+                    </g>
+                    <!-- 無名指 -->
+                    <g>
+                      <path d="M 334 138 C 334 94, 366 94, 366 134 L 366 194 C 366 208, 334 208, 334 194 Z"
+                            fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.3"/>
+                      <rect x="340" y="184" width="20" height="16" rx="6" fill="#FFEDD5" stroke="#7C2D12" stroke-width="1.3"/>
+                    </g>
+                    <!-- 中指 -->
+                    <g>
+                      <path d="M 366 134 C 366 90, 400 90, 400 132 L 400 198 C 400 212, 366 212, 366 198 Z"
+                            fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.3"/>
+                      <rect x="373" y="188" width="20" height="16" rx="6" fill="#FFEDD5" stroke="#7C2D12" stroke-width="1.3"/>
+                    </g>
+                    <!-- 食指 -->
+                    <g>
+                      <path d="M 400 132 C 400 94, 434 96, 434 136 L 434 194 C 434 208, 400 208, 400 194 Z"
+                            fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.3"/>
+                      <rect x="407" y="184" width="20" height="16" rx="6" fill="#FFEDD5" stroke="#7C2D12" stroke-width="1.3"/>
+                    </g>
+                  </g>
+
+                  <!-- 圖層 4：連接導線與前景金黃色銅線圈 -->
+                  <g>
+                    <path d="M 192 344 L 164 344 C 148 344, 146 210, 168 182" fill="none" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M 192 344 L 164 344 C 148 344, 146 210, 168 182" fill="none" stroke="#FACC15" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 192 344 L 164 344 C 148 344, 146 210, 168 182" fill="none" stroke="#EF4444" stroke-width="4" stroke-linecap="round" class="anim-flow-forward"/>
+                    <polygon points="150,256 142,272 158,272" fill="#DC2626" stroke="#FFFFFF" stroke-width="1"/>
+
+                    <path d="M 464 212 C 488 212, 492 344, 474 344 L 448 344" fill="none" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M 464 212 C 488 212, 492 344, 474 344 L 448 344" fill="none" stroke="#FACC15" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 464 212 C 488 212, 492 344, 474 344 L 448 344" fill="none" stroke="#EF4444" stroke-width="4" stroke-linecap="round" class="anim-flow-forward"/>
+                    <polygon points="487,276 479,260 495,260" fill="#DC2626" stroke="#FFFFFF" stroke-width="1"/>
+
+                    <g stroke="#1E293B" stroke-width="10" fill="none" stroke-linecap="round">
+                      <path d="M 224 142 C 228 168, 224 198, 212 222"/>
+                      <path d="M 264 142 C 268 168, 264 198, 252 222"/>
+                      <path d="M 304 142 C 308 168, 304 198, 292 222"/>
+                      <path d="M 344 142 C 348 168, 344 198, 332 222"/>
+                      <path d="M 384 142 C 388 168, 384 198, 372 222"/>
+                      <path d="M 424 142 C 428 168, 424 198, 412 222"/>
+                      <path d="M 464 142 C 468 168, 468 196, 464 212"/>
+                    </g>
+                    <g stroke="#FACC15" stroke-width="6.5" fill="none" stroke-linecap="round">
+                      <path d="M 224 142 C 228 168, 224 198, 212 222"/>
+                      <path d="M 264 142 C 268 168, 264 198, 252 222"/>
+                      <path d="M 304 142 C 308 168, 304 198, 292 222"/>
+                      <path d="M 344 142 C 348 168, 344 198, 332 222"/>
+                      <path d="M 384 142 C 388 168, 384 198, 372 222"/>
+                      <path d="M 424 142 C 428 168, 424 198, 412 222"/>
+                      <path d="M 464 142 C 468 168, 468 196, 464 212"/>
+                    </g>
+                    <g stroke="#EF4444" stroke-width="3.5" fill="none" stroke-linecap="round" class="anim-flow-forward">
+                      <path d="M 224 142 C 228 168, 224 198, 212 222"/>
+                      <path d="M 264 142 C 268 168, 264 198, 252 222"/>
+                      <path d="M 304 142 C 308 168, 304 198, 292 222"/>
+                      <path d="M 344 142 C 348 168, 344 198, 332 222"/>
+                      <path d="M 384 142 C 388 168, 384 198, 372 222"/>
+                      <path d="M 424 142 C 428 168, 424 198, 412 222"/>
+                      <path d="M 464 142 C 468 168, 468 196, 464 212"/>
+                    </g>
+
+                    <g fill="#DC2626" stroke="#7F1D1D" stroke-width="1">
+                      <polygon points="225,152 217,138 233,138"/>
+                      <polygon points="265,152 257,138 273,138"/>
+                      <polygon points="305,152 297,138 313,138"/>
+                      <polygon points="465,152 457,138 473,138"/>
+                      <polygon points="213,225 207,210 223,213"/>
+                      <polygon points="253,225 247,210 263,213"/>
+                      <polygon points="293,225 287,210 303,213"/>
+                      <polygon points="333,225 327,210 343,213"/>
+                      <polygon points="373,225 367,210 383,213"/>
+                      <polygon points="413,225 407,210 423,213"/>
+                      <polygon points="463,225 457,210 473,213"/>
+                    </g>
+                  </g>
+
+                  <!-- 圖層 5：底部立體圓筒電池（左正 ＋ ／ 右負 －） -->
+                  <g transform="translate(192, 316)">
+                    <rect x="-6" y="18" width="10" height="20" rx="4" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+                    <rect x="252" y="18" width="10" height="20" rx="4" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+                    <rect x="2" y="2" width="252" height="52" rx="14" fill="url(#p4-batt-grad)" stroke="#1E293B" stroke-width="3"/>
+                    <circle cx="34" cy="28" r="15" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+                    <text x="34" y="35" text-anchor="middle" fill="#DC2626" font-size="22" font-weight="900">+</text>
+                    <text x="128" y="35" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900" letter-spacing="4">電池</text>
+                    <circle cx="222" cy="28" r="15" fill="#E5E7EB" stroke="#1F2937" stroke-width="3"/>
+                    <text x="222" y="35" text-anchor="middle" fill="#1F2937" font-size="24" font-weight="900">−</text>
+                  </g>
+                </g>
+
+                <!-- 狀態 B（互動反轉版）：左負（－）／右正（＋） -->
+                <g id="p4-mode-right-pos" style="display: none;">
+                  <g transform="translate(320, 32)">
+                    <rect x="-185" y="-19" width="370" height="38" rx="12" fill="#0284C7" stroke="#0369A1" stroke-width="2.5"/>
+                    <text x="0" y="6" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900" letter-spacing="0.5">
+                      內部磁力線由右(S)指向大拇指(N) ➔（反轉：左N右S）
+                    </text>
+                  </g>
+
+                  <g fill="none" stroke="#0284C7" stroke-linecap="round">
+                    <rect x="95" y="72" width="450" height="222" rx="111" stroke-width="2.5" stroke-dasharray="10 8" class="anim-mag-cw"/>
+                    <rect x="115" y="88" width="410" height="190" rx="95" stroke-width="2.5" stroke-dasharray="10 8" class="anim-mag-cw"/>
+                    <rect x="135" y="104" width="370" height="158" rx="79" stroke-width="2.5" stroke-dasharray="10 8" class="anim-mag-cw"/>
+                  </g>
+                  <polygon points="334,72 318,65 318,79" fill="#0284C7"/>
+                  <polygon points="334,294 318,287 318,301" fill="#0284C7"/>
+
+                  <g transform="translate(68, 182)">
+                    <circle cx="0" cy="0" r="24" fill="#FFFFFF" stroke="#DC2626" stroke-width="3.5"/>
+                    <text x="0" y="9" text-anchor="middle" fill="#DC2626" font-size="25" font-weight="900">N</text>
+                  </g>
+
+                  <g transform="translate(572, 182)">
+                    <circle cx="0" cy="0" r="24" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3.5"/>
+                    <text x="0" y="9" text-anchor="middle" fill="#1D4ED8" font-size="25" font-weight="900">S</text>
+                  </g>
+
+                  <g>
+                    <path d="M 335 235
+                             C 320 258, 222 260, 204 232
+                             C 194 216, 192 196, 184 190
+                             C 172 186, 148 202, 124 200
+                             C 102 198, 96 170, 116 160
+                             C 138 150, 162 148, 178 132
+                             C 188 122, 208 120, 230 122
+                             L 330 155 Z"
+                          fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+                    <g transform="translate(128, 180) rotate(8)" fill="none" stroke="#B45309" stroke-width="1" opacity="0.55">
+                      <ellipse cx="0" cy="0" rx="17" ry="11"/>
+                      <ellipse cx="0" cy="0" rx="12" ry="7.5"/>
+                      <ellipse cx="0" cy="0" rx="6" ry="3.8"/>
+                    </g>
+                  </g>
+
+                  <g stroke="#1E293B" stroke-width="10" fill="none" stroke-linecap="round">
+                    <path d="M 186 142 C 186 112, 224 112, 224 142"/>
+                    <path d="M 226 142 C 226 112, 264 112, 264 142"/>
+                    <path d="M 266 142 C 266 112, 304 112, 304 142"/>
+                    <path d="M 306 142 C 306 112, 344 112, 344 142"/>
+                    <path d="M 346 142 C 346 112, 384 112, 384 142"/>
+                    <path d="M 386 142 C 386 112, 424 112, 424 142"/>
+                    <path d="M 426 142 C 426 112, 464 112, 464 142"/>
+                    <path d="M 212 222 C 212 246, 240 246, 240 222"/>
+                    <path d="M 252 222 C 252 246, 280 246, 280 222"/>
+                    <path d="M 292 222 C 292 246, 320 246, 320 222"/>
+                    <path d="M 332 222 C 332 246, 360 246, 360 222"/>
+                    <path d="M 372 222 C 372 246, 400 246, 400 222"/>
+                    <path d="M 412 222 C 412 246, 440 246, 440 222"/>
+                  </g>
+                  <g stroke="#FACC15" stroke-width="6.5" fill="none" stroke-linecap="round">
+                    <path d="M 186 142 C 186 112, 224 112, 224 142"/>
+                    <path d="M 226 142 C 226 112, 264 112, 264 142"/>
+                    <path d="M 266 142 C 266 112, 304 112, 304 142"/>
+                    <path d="M 306 142 C 306 112, 344 112, 344 142"/>
+                    <path d="M 346 142 C 346 112, 384 112, 384 142"/>
+                    <path d="M 386 142 C 386 112, 424 112, 424 142"/>
+                    <path d="M 426 142 C 426 112, 464 112, 464 142"/>
+                    <path d="M 212 222 C 212 246, 240 246, 240 222"/>
+                    <path d="M 252 222 C 252 246, 280 246, 280 222"/>
+                    <path d="M 292 222 C 292 246, 320 246, 320 222"/>
+                    <path d="M 332 222 C 332 246, 360 246, 360 222"/>
+                    <path d="M 372 222 C 372 246, 400 246, 400 222"/>
+                    <path d="M 412 222 C 412 246, 440 246, 440 222"/>
+                  </g>
+
+                  <g>
+                    <rect x="168" y="142" width="294" height="80" fill="url(#p4-cylinder-grad)" stroke="#1E293B" stroke-width="2.5"/>
+                    <ellipse cx="168" cy="182" rx="13" ry="40" fill="#9CA3AF" stroke="#1E293B" stroke-width="2.5"/>
+                    <path d="M 462 142 A 13 40 0 0 1 462 222" fill="url(#p4-cylinder-grad)" stroke="#1E293B" stroke-width="2.5"/>
+                  </g>
+
+                  <g>
+                    <g>
+                      <path d="M 216 212 C 216 248, 250 248, 250 212 L 250 154 C 250 140, 216 140, 216 154 Z"
+                            fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.3"/>
+                      <rect x="223" y="148" width="20" height="16" rx="6" fill="#FFEDD5" stroke="#7C2D12" stroke-width="1.3"/>
+                    </g>
+                    <g>
+                      <path d="M 250 216 C 250 254, 284 254, 284 216 L 284 150 C 284 136, 250 136, 250 150 Z"
+                            fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.3"/>
+                      <rect x="257" y="144" width="20" height="16" rx="6" fill="#FFEDD5" stroke="#7C2D12" stroke-width="1.3"/>
+                    </g>
+                    <g>
+                      <path d="M 284 212 C 284 250, 316 250, 316 212 L 316 154 C 316 140, 284 140, 284 154 Z"
+                            fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.3"/>
+                      <rect x="290" y="148" width="20" height="16" rx="6" fill="#FFEDD5" stroke="#7C2D12" stroke-width="1.3"/>
+                    </g>
+                    <g>
+                      <path d="M 316 208 C 316 244, 346 244, 346 208 L 346 164 C 346 150, 316 150, 316 164 Z"
+                            fill="url(#p4-hand-solid)" stroke="#1E293B" stroke-width="2.3"/>
+                      <rect x="321" y="158" width="20" height="15" rx="6" fill="#FFEDD5" stroke="#7C2D12" stroke-width="1.3"/>
+                    </g>
+                  </g>
+
+                  <g>
+                    <path d="M 448 344 L 474 344 C 492 344, 488 212, 464 212" fill="none" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M 448 344 L 474 344 C 492 344, 488 212, 464 212" fill="none" stroke="#FACC15" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 448 344 L 474 344 C 492 344, 488 212, 464 212" fill="none" stroke="#EF4444" stroke-width="4" stroke-linecap="round" class="anim-flow-forward"/>
+                    <polygon points="487,260 479,276 495,276" fill="#DC2626" stroke="#FFFFFF" stroke-width="1"/>
+
+                    <path d="M 168 182 C 146 210, 148 344, 164 344 L 192 344" fill="none" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M 168 182 C 146 210, 148 344, 164 344 L 192 344" fill="none" stroke="#FACC15" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 168 182 C 146 210, 148 344, 164 344 L 192 344" fill="none" stroke="#EF4444" stroke-width="4" stroke-linecap="round" class="anim-flow-forward"/>
+                    <polygon points="150,272 142,256 158,256" fill="#DC2626" stroke="#FFFFFF" stroke-width="1"/>
+
+                    <g stroke="#1E293B" stroke-width="10" fill="none" stroke-linecap="round">
+                      <path d="M 212 222 C 224 198, 228 168, 224 142"/>
+                      <path d="M 252 222 C 264 198, 268 168, 264 142"/>
+                      <path d="M 292 222 C 304 198, 308 168, 304 142"/>
+                      <path d="M 332 222 C 344 198, 348 168, 344 142"/>
+                      <path d="M 372 222 C 384 198, 388 168, 384 142"/>
+                      <path d="M 412 222 C 424 198, 428 168, 424 142"/>
+                      <path d="M 464 212 C 468 196, 468 168, 464 142"/>
+                    </g>
+                    <g stroke="#FACC15" stroke-width="6.5" fill="none" stroke-linecap="round">
+                      <path d="M 212 222 C 224 198, 228 168, 224 142"/>
+                      <path d="M 252 222 C 264 198, 268 168, 264 142"/>
+                      <path d="M 292 222 C 304 198, 308 168, 304 142"/>
+                      <path d="M 332 222 C 344 198, 348 168, 344 142"/>
+                      <path d="M 372 222 C 384 198, 388 168, 384 142"/>
+                      <path d="M 412 222 C 424 198, 428 168, 424 142"/>
+                      <path d="M 464 212 C 468 196, 468 168, 464 142"/>
+                    </g>
+                    <g stroke="#EF4444" stroke-width="3.5" fill="none" stroke-linecap="round" class="anim-flow-forward">
+                      <path d="M 212 222 C 224 198, 228 168, 224 142"/>
+                      <path d="M 252 222 C 264 198, 268 168, 264 142"/>
+                      <path d="M 292 222 C 304 198, 308 168, 304 142"/>
+                      <path d="M 332 222 C 344 198, 348 168, 344 142"/>
+                      <path d="M 372 222 C 384 198, 388 168, 384 142"/>
+                      <path d="M 412 222 C 424 198, 428 168, 424 142"/>
+                      <path d="M 464 212 C 468 196, 468 168, 464 142"/>
+                    </g>
+
+                    <g fill="#DC2626" stroke="#7F1D1D" stroke-width="1">
+                      <polygon points="225,138 217,152 233,152"/>
+                      <polygon points="345,138 337,152 353,152"/>
+                      <polygon points="385,138 377,152 393,152"/>
+                      <polygon points="425,138 417,152 433,152"/>
+                      <polygon points="465,138 457,152 473,152"/>
+                      <polygon points="215,208 207,222 223,222"/>
+                      <polygon points="375,208 367,222 383,222"/>
+                      <polygon points="415,208 407,222 423,222"/>
+                      <polygon points="465,208 457,222 473,222"/>
+                    </g>
+                  </g>
+
+                  <g transform="translate(192, 316)">
+                    <rect x="-6" y="18" width="10" height="20" rx="4" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+                    <rect x="252" y="18" width="10" height="20" rx="4" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+                    <rect x="2" y="2" width="252" height="52" rx="14" fill="url(#p4-batt-grad)" stroke="#1E293B" stroke-width="3"/>
+                    <circle cx="34" cy="28" r="15" fill="#E5E7EB" stroke="#1F2937" stroke-width="3"/>
+                    <text x="34" y="35" text-anchor="middle" fill="#1F2937" font-size="24" font-weight="900">−</text>
+                    <text x="128" y="35" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900" letter-spacing="4">電池</text>
+                    <circle cx="222" cy="28" r="15" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+                    <text x="222" y="35" text-anchor="middle" fill="#DC2626" font-size="22" font-weight="900">+</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第 5 頁（生活應用）：廢鐵場電磁鐵起重機與高鐵磁浮列車       -->
+      <!-- ========================================================= -->
+      <section id="page-5" class="book-page page-hidden p-4 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block bg-purple-100 text-purple-800 border-2 border-purple-300 font-black text-xs px-3 py-1 rounded-full">
+              🏗️ 第 5 頁・生活大應用
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              隱形的<span class="text-purple-600">電磁超能力！</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base font-medium leading-relaxed">
+              一般磁鐵沒辦法把磁力關掉，但<strong>「電磁鐵」</strong>只要控制開關，就能隨心所欲吸起或放下好幾噸重的鋼鐵，甚至讓高鐵磁浮列車飛起來！
+            </p>
+
+            <div class="space-y-2">
+              <div class="flex items-center gap-3 bg-amber-50 p-2.5 rounded-2xl border border-amber-200">
+                <span class="text-2xl">🏗️</span>
+                <div class="text-xs sm:text-sm"><strong class="text-amber-900">廢鐵場電磁起重機：</strong>通電吸起廢鐵，斷電立刻放下！</div>
+              </div>
+              <div class="flex items-center gap-3 bg-emerald-50 p-2.5 rounded-2xl border border-emerald-200">
+                <span class="text-2xl">🚄</span>
+                <div class="text-xs sm:text-sm"><strong class="text-emerald-900">高鐵磁浮列車：</strong>靠超強電磁鐵同極相斥讓列車懸浮高速奔馳！</div>
+              </div>
+              <div class="flex items-center gap-3 bg-sky-50 p-2.5 rounded-2xl border border-sky-200">
+                <span class="text-2xl">🔔</span>
+                <div class="text-xs sm:text-sm"><strong class="text-sky-900">電鈴與耳機喇叭：</strong>利用電磁鐵快速吸引與彈開，發出清脆聲音！</div>
+              </div>
+            </div>
+
+            <!-- 起重機控制按鈕 -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button id="p5-btn-on" onclick="setP5Crane(true)"
+                class="py-3.5 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition shadow-md bg-white text-red-600 border-2 border-red-300 hover:bg-red-50">
+                <span>⚡</span> 通電吸起廢鐵
+              </button>
+              <button id="p5-btn-off" onclick="setP5Crane(false)"
+                class="py-3.5 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition shadow-md bg-slate-700 text-white ring-4 ring-slate-300">
+                <span>🔌</span> 斷電放下廢鐵
+              </button>
+            </div>
+          </div>
+
+          <!-- 第 5 頁完整 SVG 起重機＋高鐵磁浮列車場景 -->
+          <div class="lg:col-span-7">
+            <div class="bg-gradient-to-b from-sky-300 via-sky-100 to-amber-100 rounded-3xl p-4 border-4 border-purple-200 shadow-inner">
+              <svg viewBox="0 0 560 400" class="w-full h-auto max-h-[380px] rounded-2xl">
+                <!-- 藍天白雲與太陽 -->
+                <circle cx="495" cy="52" r="28" fill="#FDE047"/>
+                <g fill="#FFFFFF" opacity="0.9">
+                  <circle cx="85" cy="55" r="20"/>
+                  <circle cx="110" cy="50" r="25"/>
+                  <circle cx="136" cy="58" r="18"/>
+                </g>
+
+                <!-- 遠景高架軌道與流線型磁浮列車 -->
+                <g transform="translate(0, 88)">
+                  <rect x="0" y="34" width="330" height="10" fill="#64748B"/>
+                  <rect x="40" y="44" width="14" height="155" fill="#94A3B8"/>
+                  <rect x="240" y="44" width="14" height="155" fill="#94A3B8"/>
+                  <!-- 磁浮列車車身（懸浮在軌道上方） -->
+                  <g class="animate-float">
+                    <path d="M 35 28 L 235 28 C 258 28, 272 16, 276 8 L 65 8 C 46 8, 35 16, 35 28 Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+                    <path d="M 38 22 L 266 22" stroke="#F97316" stroke-width="3.5"/>
+                    <rect x="75" y="12" width="18" height="6" rx="2" fill="#38BDF8"/>
+                    <rect x="105" y="12" width="18" height="6" rx="2" fill="#38BDF8"/>
+                    <rect x="135" y="12" width="18" height="6" rx="2" fill="#38BDF8"/>
+                    <rect x="165" y="12" width="18" height="6" rx="2" fill="#38BDF8"/>
+                    <rect x="195" y="12" width="18" height="6" rx="2" fill="#38BDF8"/>
+                    <!-- 底部磁浮排斥光波 -->
+                    <line x1="55" y1="31" x2="245" y2="31" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6 4"/>
+                    <text x="58" y="0" fill="#0369A1" font-size="11.5" font-weight="900">🚄 磁浮列車：電磁鐵懸浮推進</text>
+                  </g>
+                </g>
+
+                <!-- 地面 -->
+                <rect x="0" y="330" width="560" height="70" fill="#78350F"/>
+                <rect x="0" y="330" width="560" height="12" fill="#92400E"/>
+
+                <!-- 起重機主體 -->
+                <g transform="translate(360, 140)">
+                  <rect x="10" y="165" width="150" height="32" rx="16" fill="#1E293B"/>
+                  <circle cx="32" cy="181" r="10" fill="#64748B"/>
+                  <circle cx="85" cy="181" r="10" fill="#64748B"/>
+                  <circle cx="138" cy="181" r="10" fill="#64748B"/>
+                  <rect x="25" y="110" width="125" height="58" rx="12" fill="#F59E0B" stroke="#B45309" stroke-width="3"/>
+                  <rect x="30" y="65" width="60" height="48" rx="10" fill="#FBBF24" stroke="#B45309" stroke-width="3"/>
+                  <rect x="38" y="74" width="38" height="28" rx="6" fill="#E0F2FE"/>
+                  <circle cx="56" cy="90" r="9" fill="#38BDF8"/>
+                  <text x="100" y="145" fill="#78350F" font-size="14" font-weight="900">POWER</text>
+                </g>
+
+                <!-- 吊臂與鋼索 -->
+                <line x1="415" y1="210" x2="210" y2="65" stroke="#D97706" stroke-width="14" stroke-linecap="round"/>
+                <line x1="415" y1="210" x2="210" y2="65" stroke="#FDE047" stroke-width="5" stroke-dasharray="14 10"/>
+                <circle cx="210" cy="65" r="12" fill="#334155"/>
+                <line x1="210" y1="65" x2="210" y2="145" stroke="#334155" stroke-width="5"/>
+
+                <!-- 巨型圓盤電磁鐵 -->
+                <g transform="translate(210, 165)">
+                  <rect x="-75" y="-20" width="150" height="42" rx="14" fill="#DC2626" stroke="#7F1D1D" stroke-width="3.5"/>
+                  <rect x="-60" y="-10" width="120" height="22" rx="6" fill="#F59E0B"/>
+                  <line x1="-40" y1="-10" x2="-40" y2="12" stroke="#78350F" stroke-width="3"/>
+                  <line x1="-20" y1="-10" x2="-20" y2="12" stroke="#78350F" stroke-width="3"/>
+                  <line x1="0" y1="-10" x2="0" y2="12" stroke="#78350F" stroke-width="3"/>
+                  <line x1="20" y1="-10" x2="20" y2="12" stroke="#78350F" stroke-width="3"/>
+                  <line x1="40" y1="-10" x2="40" y2="12" stroke="#78350F" stroke-width="3"/>
+                  <circle id="p5-status-led" cx="0" cy="-26" r="8" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+
+                  <g id="p5-mag-waves" style="display: none;">
+                    <path d="M -60 28 Q 0 48 60 28" fill="none" stroke="#38BDF8" stroke-width="4" stroke-dasharray="6 4"/>
+                    <path d="M -45 40 Q 0 58 45 40" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-dasharray="6 4"/>
+                    <text x="-48" y="-38" fill="#DC2626" font-size="15" font-weight="900">⚡ 磁力全開！</text>
+                  </g>
+                  <text id="p5-off-label" x="-48" y="-38" fill="#475569" font-size="14" font-weight="900">💤 斷電無磁力</text>
+                </g>
+
+                <!-- 廢鐵堆 -->
+                <g id="p5-scrap-group" transform="translate(210, 312)" class="crane-load">
+                  <circle cx="-35" cy="0" r="16" fill="#64748B" stroke="#334155" stroke-width="3"/>
+                  <circle cx="-35" cy="0" r="6" fill="#CBD5E1"/>
+                  <rect x="-15" y="-8" width="52" height="14" rx="4" transform="rotate(-12)" fill="#475569" stroke="#1E293B" stroke-width="2.5"/>
+                  <rect x="22" y="-12" width="34" height="12" rx="5" transform="rotate(18)" fill="#94A3B8" stroke="#334155" stroke-width="2.5"/>
+                  <polygon points="-10,12 10,12 15,22 -15,22" fill="#334155"/>
+                </g>
+
+                <!-- 廢鐵回收箱 -->
+                <g transform="translate(295, 275)">
+                  <polygon points="0,0 65,0 58,55 7,55" fill="#10B981" stroke="#047857" stroke-width="3"/>
+                  <text x="12" y="34" fill="#FFFFFF" font-size="12" font-weight="900">廢鐵區</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第 6 頁（終極挑戰與數位獎狀）：小小電磁科學家挑戰賽        -->
+      <!-- ========================================================= -->
+      <section id="page-6" class="book-page page-hidden p-4 sm:p-8 relative">
+        <div id="confetti-container" class="pointer-events-none absolute inset-0 overflow-hidden z-20"></div>
+
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-block bg-amber-100 text-amber-800 border-2 border-amber-300 font-black text-xs px-3 py-1 rounded-full">
+                🏆 第 6 頁・終極挑戰
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">
+                小試身手！<span class="text-orange-600">安培大師挑戰賽</span>
+              </h2>
+            </div>
+            <div id="quiz-score-badge" class="bg-orange-100 border-2 border-orange-300 px-4 py-2 rounded-2xl text-sm font-black text-orange-900">
+              答對題數：0 / 3 題
+            </div>
+          </div>
+
+          <!-- 三道題目卡片 -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- 題目 1 -->
+            <div id="quiz-card-0" class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-4 flex flex-col justify-between space-y-3 shadow-sm">
+              <div class="space-y-2.5">
+                <p class="font-black text-slate-800 text-sm leading-relaxed">
+                  題目 1：水平電線上的電流「往右邊」流動，請問放在電線「正下方」的指南針，N 極會指向哪裡？
+                </p>
+                <svg viewBox="0 0 340 100" class="w-full max-w-xs mx-auto bg-sky-50 rounded-2xl border-2 border-sky-200 p-2">
+                  <line x1="25" y1="32" x2="315" y2="32" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
+                  <polygon points="200,32 180,22 180,42" fill="#EF4444"/>
+                  <text x="125" y="18" fill="#DC2626" font-size="13" font-weight="900">電流往右 ➔</text>
+                  <circle cx="170" cy="72" r="20" fill="#FFFFFF" stroke="#0284C7" stroke-width="3"/>
+                  <text x="164" y="78" fill="#0284C7" font-size="17" font-weight="900">?</text>
+                  <text x="200" y="76" fill="#475569" font-size="12" font-weight="bold">導線下方指南針</text>
+                </svg>
+              </div>
+              <div class="space-y-2">
+                <button onclick="answerQuiz(0, 0)" class="q0-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">指向「紙面裡面」（遠離你）</button>
+                <button onclick="answerQuiz(0, 1)" class="q0-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">指向「紙面外面」（朝向你）</button>
+                <button onclick="answerQuiz(0, 2)" class="q0-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">完全不會動</button>
+              </div>
+              <div id="q0-feedback" class="hidden p-2.5 rounded-xl text-xs font-bold leading-relaxed"></div>
+            </div>
+
+            <!-- 題目 2 -->
+            <div id="quiz-card-1" class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-4 flex flex-col justify-between space-y-3 shadow-sm">
+              <div class="space-y-2.5">
+                <p class="font-black text-slate-800 text-sm leading-relaxed">
+                  題目 2：觀察下圖螺旋線圈，線圈正面的電流「向上」流動，請問線圈的「左端」是什麼磁極？
+                </p>
+                <svg viewBox="0 0 340 100" class="w-full max-w-xs mx-auto bg-emerald-50 rounded-2xl border-2 border-emerald-200 p-2">
+                  <rect x="80" y="34" width="180" height="32" rx="8" fill="#CBD5E1"/>
+                  <circle cx="65" cy="50" r="19" fill="#FDE047" stroke="#D97706" stroke-width="3"/>
+                  <text x="59" y="56" fill="#92400E" font-size="17" font-weight="900">?</text>
+                  <line x1="110" y1="28" x2="118" y2="72" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+                  <polygon points="112,40 106,52 118,52" fill="#EF4444"/>
+                  <line x1="145" y1="28" x2="153" y2="72" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+                  <polygon points="147,40 141,52 153,52" fill="#EF4444"/>
+                  <line x1="180" y1="28" x2="188" y2="72" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+                  <polygon points="182,40 176,52 188,52" fill="#EF4444"/>
+                  <line x1="215" y1="28" x2="223" y2="72" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+                  <polygon points="217,40 211,52 223,52" fill="#EF4444"/>
+                  <text x="115" y="18" fill="#DC2626" font-size="12" font-weight="900">前方電流向上 ⬆</text>
+                </svg>
+              </div>
+              <div class="space-y-2">
+                <button onclick="answerQuiz(1, 0)" class="q1-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">S 極（南極）</button>
+                <button onclick="answerQuiz(1, 1)" class="q1-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">N 極（北極）</button>
+                <button onclick="answerQuiz(1, 2)" class="q1-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">沒有磁極</button>
+              </div>
+              <div id="q1-feedback" class="hidden p-2.5 rounded-xl text-xs font-bold leading-relaxed"></div>
+            </div>
+
+            <!-- 題目 3 -->
+            <div id="quiz-card-2" class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-4 flex flex-col justify-between space-y-3 shadow-sm">
+              <div class="space-y-2.5">
+                <p class="font-black text-slate-800 text-sm leading-relaxed">
+                  題目 3（科學史）：哪一位科學家在 1820 年最先發現「通電導線會讓指南針偏轉」，並接著由安培歸納出右手定則？
+                </p>
+                <div class="bg-amber-50 rounded-2xl border-2 border-amber-200 p-3 text-center text-3xl">
+                  🧪 ⚡ 🧭
+                </div>
+              </div>
+              <div class="space-y-2">
+                <button onclick="answerQuiz(2, 0)" class="q2-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">牛頓 (Newton)</button>
+                <button onclick="answerQuiz(2, 1)" class="q2-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">愛迪生 (Edison)</button>
+                <button onclick="answerQuiz(2, 2)" class="q2-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">奧斯特 (Ørsted)</button>
+              </div>
+              <div id="q2-feedback" class="hidden p-2.5 rounded-xl text-xs font-bold leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- 全部答對後顯示客製化榮譽獎狀 -->
+          <div id="certificate-panel" class="hidden mt-4 bg-gradient-to-r from-amber-200 via-yellow-100 to-orange-200 p-1.5 rounded-3xl shadow-xl">
+            <div class="bg-white rounded-[1.35rem] p-5 sm:p-6 border-4 border-dashed border-amber-400 text-center space-y-3">
+              <div class="text-4xl">🎖️🏆🎖️</div>
+              <h3 class="text-2xl sm:text-3xl font-black text-orange-600">小小電磁科學家・榮譽獎狀</h3>
+              <p class="text-slate-600 font-bold text-sm">恭喜你通過安培右手定則所有挑戰，完全掌握電與磁的奧秘！</p>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1">
+                <label class="text-sm font-black text-slate-700">頒發給：</label>
+                <input type="text" value="小小電磁探險家" placeholder="輸入你的名字..."
+                  class="px-4 py-2 rounded-xl border-2 border-amber-400 font-black text-center text-lg text-slate-800 focus:outline-none focus:ring-4 focus:ring-amber-200 bg-amber-50"/>
+              </div>
+              <div class="pt-2 flex flex-wrap justify-center gap-4 text-xs font-bold text-slate-500">
+                <span>認證單位：AI 互動科學繪本學院</span>
+                <span>•</span>
+                <span>指導科學家：奧斯特 & 安培 & 小安機器人</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部翻頁控制列 -->
+      <div class="bg-amber-50/95 border-t-2 border-amber-200 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+        <button id="prev-btn" onclick="prevPage()" disabled
+          class="flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-white border-2 border-amber-300 text-amber-800 hover:bg-amber-100 active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none shadow-sm">
+          <span>◀</span> 上一頁
+        </button>
+
+        <div class="flex flex-col items-center">
+          <div id="page-dots" class="flex items-center gap-2 mb-1">
+            <button onclick="goToPage(0)" class="dot-btn h-2.5 w-7 rounded-full bg-orange-500 transition-all"></button>
+            <button onclick="goToPage(1)" class="dot-btn h-2.5 w-2.5 rounded-full bg-amber-300 transition-all"></button>
+            <button onclick="goToPage(2)" class="dot-btn h-2.5 w-2.5 rounded-full bg-amber-300 transition-all"></button>
+            <button onclick="goToPage(3)" class="dot-btn h-2.5 w-2.5 rounded-full bg-amber-300 transition-all"></button>
+            <button onclick="goToPage(4)" class="dot-btn h-2.5 w-2.5 rounded-full bg-amber-300 transition-all"></button>
+            <button onclick="goToPage(5)" class="dot-btn h-2.5 w-2.5 rounded-full bg-amber-300 transition-all"></button>
+            <button onclick="goToPage(6)" class="dot-btn h-2.5 w-2.5 rounded-full bg-amber-300 transition-all"></button>
+          </div>
+          <span id="page-indicator" class="text-xs font-extrabold text-amber-800">封面頁 / 共 6 頁故事</span>
+        </div>
+
+        <button id="next-btn" onclick="nextPage()"
+          class="flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:from-orange-600 hover:to-amber-600 active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none shadow-md">
+          下一頁 <span>▶</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 浮動 AI 小幫手「小安 Ampere Bot」 -->
+  <div class="fixed bottom-4 right-4 z-40 flex flex-col items-end">
+    <div id="ai-chat-panel" class="hidden mb-3 w-[320px] sm:w-[370px] bg-white rounded-3xl shadow-2xl border-4 border-sky-400 overflow-hidden">
+      <div class="bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-3 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-9 h-9 bg-white rounded-full p-1 shadow" viewBox="0 0 64 64">
+            <rect x="14" y="18" width="36" height="30" rx="10" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>
+            <line x1="32" y1="8" x2="32" y2="18" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="7" r="4" fill="#EF4444"/>
+            <circle cx="24" cy="31" r="4" fill="#FFF"/>
+            <circle cx="40" cy="31" r="4" fill="#FFF"/>
+            <circle cx="24" cy="31" r="2" fill="#0F172A"/>
+            <circle cx="40" cy="31" r="2" fill="#0F172A"/>
+            <path d="M 24 40 Q 32 45 40 40" stroke="#FFF" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="font-black text-sm leading-tight">AI 助教：小安機器人</div>
+            <div class="text-[11px] text-sky-100">隨時解答你的電磁十萬個為什麼！</div>
+          </div>
+        </div>
+        <button onclick="toggleAIChat()" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-sm">✕</button>
+      </div>
+
+      <div id="ai-messages" class="p-3.5 h-52 overflow-y-auto bg-sky-50/70 space-y-2.5 text-sm">
+        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-sky-200 text-slate-700 leading-relaxed">
+          嗨！我是 <strong>小安 (Ampere Bot)</strong> 🤖⚡<br>
+          看繪本時有什麼好奇的地方嗎？點選下面的問題按鈕，我立刻用最簡單的方式告訴你！
+        </div>
+      </div>
+
+      <div class="p-2.5 bg-white border-t border-sky-100">
+        <div class="text-[11px] font-bold text-slate-400 mb-1.5 px-1">👇 點點看你想問的問題：</div>
+        <div class="flex flex-col gap-1.5 max-h-36 overflow-y-auto">
+          <button onclick="askAI('why_right')" class="text-left text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-2 rounded-xl transition">
+            🤔 為什麼一定要用「右手」，左手不行嗎？
+          </button>
+          <button onclick="askAI('remember_tip')" class="text-left text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-3 py-2 rounded-xl transition">
+            💡 有沒有不會搞混「直導線」和「線圈」的口訣？
+          </button>
+          <button onclick="askAI('electromagnet_diff')" class="text-left text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-2 rounded-xl transition">
+            🧲 電磁鐵跟一般磁鐵哪裡不一樣？
+          </button>
+          <button onclick="askAI('orsted_story')" class="text-left text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 px-3 py-2 rounded-xl transition">
+            🧪 奧斯特與安培在 1820 年發生了什麼事？
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="toggleAIChat()" class="group flex items-center gap-2 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white px-4 py-3 rounded-full shadow-xl border-4 border-white transition transform hover:scale-105 active:scale-95">
+      <svg class="w-7 h-7 animate-bounce" viewBox="0 0 64 64">
+        <rect x="12" y="16" width="40" height="32" rx="12" fill="#FDE047" stroke="#0F172A" stroke-width="3"/>
+        <circle cx="24" cy="30" r="4" fill="#0F172A"/>
+        <circle cx="40" cy="30" r="4" fill="#0F172A"/>
+        <path d="M 24 40 Q 32 46 40 40" stroke="#0F172A" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="font-black text-sm sm:text-base pr-1">問問小安 AI</span>
+    </button>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 全域狀態與網頁音效
+    // ==========================================
+    const appState = {
+      currentPage: 0,
+      p1PowerOn: false,
+      p3Dir: 'up',
+      p4Polarity: 'left-pos',
+      p5CraneOn: false,
+      quizAnswers: [null, null, null]
+    };
+
+    function playTone(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+
+        if (type === 'switch') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === 'page') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(460, now);
+          osc.frequency.exponentialRampToValueAtTime(590, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.2);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 2. 頁面切換（封面頁 0 ＋ 第 1～6 頁）
+    // ==========================================
+    function goToPage(index) {
+      if (index < 0 || index > 6) return;
+      appState.currentPage = index;
+      playTone('page');
+
+      for (let i = 0; i <= 6; i++) {
+        const sec = document.getElementById(`page-${i}`);
+        if (i === index) {
+          sec.classList.remove('page-hidden');
+          sec.classList.add('page-active');
+        } else {
+          sec.classList.remove('page-active');
+          sec.classList.add('page-hidden');
+        }
+      }
+
+      document.querySelectorAll('.nav-pill').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.className = 'nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-orange-500 text-white shadow-sm scale-105';
+        } else {
+          btn.className = 'nav-pill px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-amber-100 text-amber-900 hover:bg-amber-200';
+        }
+      });
+
+      document.querySelectorAll('.dot-btn').forEach((dot, idx) => {
+        dot.className = idx === index
+          ? 'dot-btn h-2.5 w-7 rounded-full bg-orange-500 transition-all'
+          : 'dot-btn h-2.5 w-2.5 rounded-full bg-amber-300 hover:bg-amber-400 transition-all';
+      });
+
+      document.getElementById('page-indicator').textContent = index === 0 ? '封面導言 / 共 6 頁故事' : `第 ${index} 頁 / 共 6 頁`;
+      document.getElementById('progress-bar').style.width = `${((index + 1) / 7) * 100}%`;
+      document.getElementById('prev-btn').disabled = index === 0;
+      document.getElementById('next-btn').disabled = index === 6;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextPage() { goToPage(appState.currentPage + 1); }
+    function prevPage() { goToPage(appState.currentPage - 1); }
+
+    // ==========================================
+    // 3. 第 1 頁：奧斯特實驗互動
+    // ==========================================
+    function toggleP1Experiment() {
+      appState.p1PowerOn = !appState.p1PowerOn;
+      playTone('switch');
+      const on = appState.p1PowerOn;
+
+      const btn = document.getElementById('p1-switch-btn');
+      const icon = document.getElementById('p1-switch-icon');
+      const text = document.getElementById('p1-switch-text');
+      const feedback = document.getElementById('p1-feedback');
+      const currentLayer = document.getElementById('p1-current-layer');
+      const needle = document.getElementById('p1-needle');
+      const compassLabel = document.getElementById('p1-compass-label');
+
+      if (on) {
+        btn.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-base bg-emerald-500 hover:bg-emerald-600 text-white shadow-md transition transform active:scale-95 flex items-center justify-center gap-2';
+        icon.textContent = '⚡';
+        text.textContent = '通電中！（點擊斷開電源）';
+        feedback.innerHTML = '🎉 <strong>哇！指南針大幅偏轉了！</strong>這證明只要導線有電流通過，周圍就會產生磁場（電流磁效應）！';
+        currentLayer.style.display = 'block';
+        needle.setAttribute('transform', 'translate(0, 9) rotate(68)');
+        compassLabel.textContent = '🧭 磁針大幅偏轉！';
+      } else {
+        btn.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-base bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-md transition transform active:scale-95 flex items-center justify-center gap-2';
+        icon.textContent = '🔌';
+        text.textContent = '按下「接通電池開關」看看！';
+        feedback.textContent = '目前開關斷開，導線沒有電流，指南針安靜地指向北方。';
+        currentLayer.style.display = 'none';
+        needle.setAttribute('transform', 'translate(0, 9) rotate(0)');
+        compassLabel.textContent = '🧭 指南針原本指北';
+      }
+    }
+
+    // ==========================================
+    // 4. 第 3 頁：直導線電流切換（同步切換前後磁力線流動動畫方向）
+    // ==========================================
+    function setP3Current(dir) {
+      appState.p3Dir = dir;
+      playTone('switch');
+      const isUp = dir === 'up';
+
+      const btnUp = document.getElementById('p3-btn-up');
+      const btnDown = document.getElementById('p3-btn-down');
+      const groupUp = document.getElementById('p3-group-up');
+      const groupDown = document.getElementById('p3-group-down');
+      const explain = document.getElementById('p3-explain-box');
+      const compassText = document.getElementById('p3-compass-text');
+      const needle = document.getElementById('p3-compass-needle');
+
+      // 前後兩層磁力線元素（起點皆為左側 x=135/180，終點為右側 x=425/380）
+      const back1 = document.getElementById('p3-mag-back-1');
+      const back2 = document.getElementById('p3-mag-back-2');
+      const front1 = document.getElementById('p3-mag-front-1');
+      const front2 = document.getElementById('p3-mag-front-2');
+
+      if (isUp) {
+        btnUp.className = 'py-3 px-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition bg-red-500 text-white shadow-md ring-4 ring-red-200';
+        btnDown.className = 'py-3 px-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition bg-white text-slate-700 hover:bg-red-50 border border-slate-300';
+        groupUp.style.display = 'block';
+        groupDown.style.display = 'none';
+
+        // 電流向上（俯視逆時針）：前方由左往右 (forward)，後方由右往左 (backward)
+        front1.setAttribute('class', 'anim-flow-forward');
+        front2.setAttribute('class', 'anim-flow-forward');
+        back1.setAttribute('class', 'anim-flow-backward');
+        back2.setAttribute('class', 'anim-flow-backward');
+
+        explain.innerHTML = '👀 <strong>觀察重點：</strong>現在大拇指朝「上」，從上方俯視，四根手指是<strong>逆時針</strong>環繞；在導線<strong>正前方</strong>的磁場由左往右流動（➔），小指南針 N 極就指向右邊！';
+        compassText.textContent = '紅色 N 極指向右方 ➔';
+        needle.setAttribute('transform', 'rotate(90)');
+      } else {
+        btnUp.className = 'py-3 px-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition bg-white text-slate-700 hover:bg-red-50 border border-slate-300';
+        btnDown.className = 'py-3 px-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition bg-red-500 text-white shadow-md ring-4 ring-red-200';
+        groupUp.style.display = 'none';
+        groupDown.style.display = 'block';
+
+        // 電流向下（俯視順時針）：前方由右往左 (backward)，後方由左往右 (forward)
+        front1.setAttribute('class', 'anim-flow-backward');
+        front2.setAttribute('class', 'anim-flow-backward');
+        back1.setAttribute('class', 'anim-flow-forward');
+        back2.setAttribute('class', 'anim-flow-forward');
+
+        explain.innerHTML = '👀 <strong>觀察重點：</strong>現在大拇指朝「下」，從上方俯視，四根手指變成<strong>順時針</strong>環繞；在導線<strong>正前方</strong>的磁場由右往左流動（⬅），小指南針 N 極就轉向左邊！';
+        compassText.textContent = '紅色 N 極指向左方 ⬅';
+        needle.setAttribute('transform', 'rotate(-90)');
+      }
+    }
+
+    // ==========================================
+    // 5. 第 4 頁：螺旋線圈極性切換
+    // ==========================================
+    function toggleP4Polarity() {
+      appState.p4Polarity = appState.p4Polarity === 'left-pos' ? 'right-pos' : 'left-pos';
+      playTone('switch');
+      const isLeftPos = appState.p4Polarity === 'left-pos';
+
+      const modeLeft = document.getElementById('p4-mode-left-pos');
+      const modeRight = document.getElementById('p4-mode-right-pos');
+      const btnLabel = document.getElementById('p4-btn-label');
+      const explain = document.getElementById('p4-explain-box');
+
+      if (isLeftPos) {
+        modeLeft.style.display = 'block';
+        modeRight.style.display = 'none';
+        btnLabel.textContent = '切換電池正負極（目前：左正 ＋ ／ 右負 －）';
+        explain.innerHTML = '🧲 <strong>物理追蹤（左正右負・標準圖）：</strong><br>電流從左側正極（＋）向上流入鐵芯後方、再從<strong>線圈正面「向下（↓）」</strong>繞過，最後由右側流回負極（－）。伸出右手四指從上方握下來順著電流方向，<strong>大拇指明確指向右端（N 極）</strong>！';
+      } else {
+        modeLeft.style.display = 'none';
+        modeRight.style.display = 'block';
+        btnLabel.textContent = '切換電池正負極（目前：左負 － ／ 右正 ＋）';
+        explain.innerHTML = '🧲 <strong>物理追蹤（左負右正・反轉測試）：</strong><br>電流改從右側正極（＋）向上流入線圈、在<strong>線圈正面「向上（↑）」</strong>繞過，最後由左側流回負極（－）。右手改為四指從下方往上抓握，<strong>大拇指指向左端（N 極）</strong>！';
+      }
+    }
+
+    // ==========================================
+    // 6. 第 5 頁：電磁鐵起重機控制
+    // ==========================================
+    function setP5Crane(on) {
+      appState.p5CraneOn = on;
+      playTone('switch');
+
+      const btnOn = document.getElementById('p5-btn-on');
+      const btnOff = document.getElementById('p5-btn-off');
+      const led = document.getElementById('p5-status-led');
+      const waves = document.getElementById('p5-mag-waves');
+      const offLabel = document.getElementById('p5-off-label');
+      const scrap = document.getElementById('p5-scrap-group');
+
+      if (on) {
+        btnOn.className = 'py-3.5 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition shadow-md bg-red-500 text-white ring-4 ring-red-200';
+        btnOff.className = 'py-3.5 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition shadow-md bg-white text-slate-700 border-2 border-slate-300 hover:bg-slate-100';
+        led.setAttribute('fill', '#4ADE80');
+        waves.style.display = 'block';
+        offLabel.style.display = 'none';
+        scrap.setAttribute('transform', 'translate(210, 208)');
+      } else {
+        btnOn.className = 'py-3.5 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition shadow-md bg-white text-red-600 border-2 border-red-300 hover:bg-red-50';
+        btnOff.className = 'py-3.5 px-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition shadow-md bg-slate-700 text-white ring-4 ring-slate-300';
+        led.setAttribute('fill', '#94A3B8');
+        waves.style.display = 'none';
+        offLabel.style.display = 'block';
+        scrap.setAttribute('transform', 'translate(210, 312)');
+      }
+    }
+
+    // ==========================================
+    // 7. 第 6 頁：測驗與彩帶獎狀
+    // ==========================================
+    const quizMeta = [
+      { correctIdx: 0, explain: '伸出右手，大拇指指向「右邊」（電流方向），四指在導線上方朝向你，繞到導線「正下方」時剛好指進紙面裡面喔！' },
+      { correctIdx: 1, explain: '伸出右手，四指順著線圈正面電流「向上」抓握，你的大拇指剛好指向「左邊」，所以左端就是 N 極！' },
+      { correctIdx: 2, explain: '丹麥科學家「奧斯特」在 1820 年最先發現電流磁效應，接著法國科學家「安培」歸納出右手定則！' }
+    ];
+
+    function answerQuiz(qIdx, optIdx) {
+      appState.quizAnswers[qIdx] = optIdx;
+      const isRight = optIdx === quizMeta[qIdx].correctIdx;
+      playTone(isRight ? 'correct' : 'wrong');
+
+      const card = document.getElementById(`quiz-card-${qIdx}`);
+      card.className = `border-2 rounded-3xl p-4 flex flex-col justify-between space-y-3 shadow-sm ${
+        isRight ? 'border-emerald-400 bg-emerald-50/40' : 'border-red-300 bg-red-50/30'
+      }`;
+
+      document.querySelectorAll(`.q${qIdx}-opt`).forEach((btn, i) => {
+        if (i === optIdx) {
+          btn.className = `q${qIdx}-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-black transition text-white ${
+            isRight ? 'bg-emerald-500 border-emerald-600' : 'bg-red-500 border-red-600'
+          }`;
+        } else {
+          btn.className = `q${qIdx}-opt w-full text-left px-3.5 py-2.5 rounded-xl border-2 bg-white hover:bg-amber-50 border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition`;
+        }
+      });
+
+      const fb = document.getElementById(`q${qIdx}-feedback`);
+      fb.classList.remove('hidden');
+      fb.className = `p-2.5 rounded-xl text-xs font-bold leading-relaxed ${
+        isRight ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'
+      }`;
+      fb.textContent = `${isRight ? '🎉 太棒了！' : '💪 再比一次右手看看！'} ${quizMeta[qIdx].explain}`;
+
+      const score = appState.quizAnswers.filter((a, i) => a === quizMeta[i].correctIdx).length;
+      document.getElementById('quiz-score-badge').textContent = `答對題數：${score} / 3 題`;
+
+      if (score === 3) {
+        const cert = document.getElementById('certificate-panel');
+        if (cert.classList.contains('hidden')) {
+          cert.classList.remove('hidden');
+          launchConfetti();
+        }
+      }
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confetti-container');
+      container.innerHTML = '';
+      const colors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#A855F7', '#EC4899'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        container.appendChild(piece);
+      }
+    }
+
+    // ==========================================
+    // 8. AI 小幫手「小安 Ampere Bot」
+    // ==========================================
+    const aiKnowledge = {
+      why_right: {
+        q: '🤔 為什麼一定要用「右手」，左手不行嗎？',
+        a: '哈哈，這是超棒的問題！🤖✨ 因為大自然裡的磁場旋轉方向是固定的，如果改用「左手」比，四根手指彎曲的方向會剛好完全相反，答案就會變錯喔！所以一定要記得伸出<strong>「右手」</strong>比！'
+      },
+      remember_tip: {
+        q: '💡 有沒有不會搞混「直導線」和「線圈」的口訣？',
+        a: '記住<strong>「直的比讚、圈的抓握」</strong>就對啦！👍✊<br>• 看到<strong>一根直線</strong> ➔ 大拇指伸直代表「電流」，四指繞圈代表「磁場」。<br>• 看到<strong>一圈一圈線圈</strong> ➔ 四指彎曲繞圈代表「電流」，大拇指永遠指「N 極」！'
+      },
+      electromagnet_diff: {
+        q: '🧲 電磁鐵跟一般磁鐵哪裡不一樣？',
+        a: '有三個超酷的差別：<br>1️⃣ <strong>開關控制：</strong>電磁鐵通電才有磁力，斷電就消失。<br>2️⃣ <strong>磁力可調：</strong>電池裝越多顆、線圈繞越多圈，磁力越強！<br>3️⃣ <strong>磁極可互換：</strong>把電池正負極反過來裝，N 極和 S 極立刻交換！'
+      },
+      orsted_story: {
+        q: '🧪 奧斯特與安培在 1820 年發生了什麼事？',
+        a: '1820 年丹麥科學家「奧斯特」在課堂上意外發現通電導線會推動旁邊的指南針！法國科學家「安培」看到消息後立刻做實驗，短短幾週就整理出判斷方向的「安培右手定則」喔！'
+      }
+    };
+
+    function toggleAIChat() {
+      document.getElementById('ai-chat-panel').classList.toggle('hidden');
+      playTone('page');
+    }
+
+    function askAI(key) {
+      const item = aiKnowledge[key];
+      if (!item) return;
+      playTone('switch');
+      const box = document.getElementById('ai-messages');
+      box.innerHTML += `
+        <div class="flex justify-end">
+          <div class="bg-sky-500 text-white px-3 py-2 rounded-2xl rounded-tr-none max-w-[85%] font-bold text-xs shadow-sm">
+            ${item.q}
+          </div>
+        </div>
+      `;
+      setTimeout(() => {
+        box.innerHTML += `
+          <div class="flex justify-start">
+            <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-sky-200 text-slate-700 text-xs leading-relaxed">
+              ${item.a}
+            </div>
+          </div>
+        `;
+        box.scrollTop = box.scrollHeight;
+      }, 200);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 啟動初始化
+    window.onload = function () {
+      goToPage(0);
+    };
+  </script>
+</body>
+</html>
